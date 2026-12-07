@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Encontre rações, petiscos,
+        brinquedos e acessórios para cachorros na Paraná Petshop.">
+
+    <title>Produtos para Cachorros | Paraná Petshop</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;
+        500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .catalog-hero {
+            margin-top: 25px;
+            padding: 45px 7%;
+            min-height: 230px;
+            border-radius: 15px;
+            background: #eaf3e8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .catalog-hero h1 {
+            color: #176534;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 900;
+        }
+
+        .catalog-hero p {
+            color: #536657;
+            margin-top: 8px;
+        }
+
+        .catalog-hero img {
+            width: 230px;
+            height: 170px;
+            border-radius: 14px;
+            object-fit: cover;
+        }
+
+        .catalog-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .catalog-filters {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border: 1px solid #e5e8e5;
+            background: white;
+            color: #292d2b;
+            border-radius: 30px;
+            padding: 9px 16px;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #238344;
+            border-color: #238344;
+            color: white;
+        }
+
+        .catalog-sort {
+            padding: 10px 13px;
+            border: 1px solid #e5e8e5;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .catalog-count {
+            color: #747b76;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .catalog-products {
+            padding: 20px 0 65px;
+        }
+
+        @media(max-width:600px) {
+            .catalog-hero {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 28px 22px;
+            }
+
+            .catalog-hero img {
+                width: 100%;
+                height: 160px;
+            }
+
+            .catalog-tools {
+                align-items: flex-start;
+            }
+
+            .catalog-sort {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body data-catalog="Cachorros">
+
+<header class="header">
+    <div class="topbar">
+        <div class="container topbar-content">
+            <span>🐾 Tudo para o seu pet em um só lugar!</span>
+            <span>Atendimento especial para você e seu melhor amigo.</span>
+        </div>
+    </div>
+
+    <div class="main-header container">
+        <a href="../index.html" class="logo">
+            <span class="logo-icon">🐾</span>
+            <span>PARANÁ <strong>PETSHOP</strong></span>
+        </a>
+
+        <div class="search-box">
+            <input type="search" id="searchInput"
+                   placeholder="Buscar produtos para cachorros...">
+            <button id="searchButton" aria-label="Pesquisar">⌕</button>
+        </div>
+
+        <div class="header-actions">
+            <a href="#contato" class="header-action">
+                <span>👤</span>
+                <small>Atendimento</small>
+            </a>
+
+            <button class="header-action cart-button" id="cartButton">
+                <span>🛒<b id="cartCount">0</b></span>
+                <small>Meu carrinho</small>
+            </button>
+        </div>
+    </div>
+
+    <nav class="category-nav">
+        <div class="container nav-content">
+            <a href="../index.html">Início</a>
+            <a href="cachorro.html">🐶 Cachorros</a>
+            <a href="gato.html">🐱 Gatos</a>
+            <a href="ave.html">🦜 Aves</a>
+            <a href="peixe.html">🐠 Peixes</a>
+            <a href="acessorio.html">🦴 Acessórios</a>
+        </div>
+    </nav>
+</header>
+
+<main>
+
+    <section class="container">
+        <div class="catalog-hero">
+            <div>
+                <span class="hero-tag">PARANÁ PETSHOP</span>
+                <h1>Tudo para seu cachorro!</h1>
+                <p>Alimentação, diversão e cuidado para seu melhor amigo.</p>
+            </div>
+
+            <img
+                src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=700"
+                alt="Cachorro feliz">
+        </div>
+    </section>
+
+    <section class="container catalog-products">
+
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">NOSSO CATÁLOGO</span>
+                <h2>Produtos para cachorros</h2>
+                <p>Encontre tudo o que seu companheiro precisa.</p>
+            </div>
+        </div>
+
+        <div class="catalog-tools">
+            <div class="catalog-filters">
+                <button class="filter-btn active" data-filter="todos">Todos</button>
+                <button class="filter-btn" data-filter="Rações">Rações</button>
+                <button class="filter-btn" data-filter="Petiscos">Petiscos</button>
+                <button class="filter-btn" data-filter="Brinquedos">Brinquedos</button>
+                <button class="filter-btn" data-filter="Higiene">Higiene</button>
+                <button class="filter-btn" data-filter="Acessórios">Acessórios</button>
+            </div>
+
+            <select class="catalog-sort" id="sortProducts">
+                <option value="default">Ordenar por: Relevância</option>
+                <option value="low">Menor preço</option>
+                <option value="high">Maior preço</option>
+                <option value="name">Nome A-Z</option>
+            </select>
+        </div>
+
+        <p class="catalog-count" id="productCount">Carregando produtos...</p>
+
+        <div class="products-grid" id="catalogProducts"></div>
+
+        <p class="empty-search" id="emptySearch" hidden>
+            Nenhum produto encontrado.
+        </p>
+
+    </section>
+
+    <section class="newsletter">
+        <div class="container newsletter-content">
+            <div>
+                <span>🐾</span>
+                <h2>Precisou? A Paraná Petshop ajuda!</h2>
+                <p>Fale com nossa equipe e encontre o produto ideal.</p>
+            </div>
+
+            <a href="https://wa.me/5500000000000"
+               target="_blank"
+               class="btn btn-white">
+                FALAR PELO WHATSAPP
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer" id="contato">
+    <div class="container footer-grid">
+        <div>
+            <a href="../index.html" class="logo footer-logo">
+                🐾 PARANÁ <strong>PETSHOP</strong>
+            </a>
+            <p>Tudo para seu pet viver feliz, saudável e cheio de carinho.</p>
+        </div>
+
+        <div>
+            <h3>Institucional</h3>
+            <a href="../index.html">Início</a>
+            <a href="index.html">Catálogo</a>
+        </div>
+
+        <div>
+            <h3>Atendimento</h3>
+            <a href="https://wa.me/5500000000000" target="_blank">WhatsApp</a>
+        </div>
+    </div>
+
+    <div class="copyright">
+        © 2026 Paraná Petshop. Todos os direitos reservados.
+    </div>
+</footer>
+
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+        <h2>🛒 Meu carrinho</h2>
+        <button id="closeCart" aria-label="Fechar carrinho">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+        <p class="cart-empty">Seu carrinho está vazio.</p>
+    </div>
+
+    <div class="cart-footer">
+        <div class="cart-total">
+            <strong>Total:</strong>
+            <strong id="cartTotal">R$ 0,00</strong>
+        </div>
+
+        <button class="btn btn-orange checkout-button" id="checkoutButton">
+            FINALIZAR PEDIDO
+        </button>
+    </div>
+</aside>
+
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+
+</body>
+</html>

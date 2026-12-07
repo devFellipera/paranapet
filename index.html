@@ -1,474 +1,417 @@
+
 <!DOCTYPE html>
-<html lang="pt-br">
-    <head>
+<html lang="pt-BR">
+<head>
     <meta charset="UTF-8">
-    <title>Delivery - Chopperia Gorde</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Paraná Petshop: rações, acessórios, brinquedos e tudo para seu pet.">
+    <title>Paraná Petshop | Tudo para seu pet</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
-    </head>
+</head>
+<body>
 
-    <!-- CARRINHO FLUTUANTE -->
-        <div 
-            id="carrinhoFloat" 
-            class="carrinho-float hidden" 
-            onclick="abrirMiniCarrinho()">
-            🛒 <span id="qtd-carrinho">0</span>
+<!-- CABEÇALHO -->
+<header class="header">
+    <div class="topbar">
+        <div class="container topbar-content">
+            <span>🐾 Tudo para o seu pet em um só lugar!</span>
+            <span>Atendimento especial para você e seu melhor amigo.</span>
         </div>
-        <!-- MINI CARRINHO -->
-    
-        <div id="miniCarrinho" class="mini-carrinho hidden">
-            <h3>Seu Pedido</h3>
+    </div>
 
-            <div id="miniLista"></div>
+    <div class="main-header container">
+        <a href="#" class="logo">
+            <span class="logo-icon">🐾</span>
+            <span>PARANÁ <strong>PETSHOP</strong></span>
+        </a>
 
-            <button onclick="irFinalizar()">
-            Finalizar Pedido
+        <div class="search-box">
+            <input type="search" id="searchInput" placeholder="O que seu pet precisa hoje?">
+            <button id="searchButton" aria-label="Pesquisar">⌕</button>
+        </div>
 
+        <div class="header-actions">
+            <a href="#contato" class="header-action">
+                <span>👤</span>
+                <small>Atendimento</small>
+            </a>
+
+            <button class="header-action cart-button" id="cartButton">
+                <span>🛒<b id="cartCount">0</b></span>
+                <small>Meu carrinho</small>
             </button>
         </div>
-        
-    <!--===== topo =====-->
-        <div class="topo">
-            <div class="banner">
-                <img src="fotos/banner.jpg">
-            </div>
+    </div>
 
-        <div class ="info-loja">
-            <h2>Delivery - Chopperia Gorde</h2>
-            <p>🕒 Terça a Quinta das 14:00 - 22:00 </p>
-            <p>🕒 Sexta, Sábado, Domingo e feriados das 14:00 - 02:00 </p>
-            <span id="statusLoja" class="status">---</span>
-            </div>
+
+            <nav class="category-nav">
+                <div class="container nav-content">
+                    <a href="#produtos">Todos os produtos</a>
+                    <a href="catalogo/cachorro.html">🐶 Cachorros</a>
+                    <a href="catalogo/gato.html">🐱 Gatos</a>
+                    <a href="catalogo/ave.html">🦜 Aves</a>
+                    <a href="catalogo/peixe.html">🐠 Peixes</a>
+                    <a href="catalogo/acessorio.html">🦴 Acessórios</a>
+                    <a href="#ofertas" class="nav-offer">🔥 Ofertas</a>
+                </div>
+            </nav>
+
+</header>
+
+<main>
+
+<!-- BANNER PRINCIPAL -->
+<section class="hero container">
+    <div class="hero-banner">
+        <div class="hero-text">
+            <span class="hero-tag">PARANÁ PETSHOP</span>
+            <h1>Seu pet merece<br>o melhor!</h1>
+            <p>Encontre tudo para cuidar, alimentar e divertir seu melhor amigo.</p>
+            <a href="#produtos" class="btn btn-orange">COMPRAR AGORA →</a>
         </div>
-            <!-- ICONES -->
-            <div class="icones">
 
-            <div onclick="toggle('pagamentoBox')">
-                💳
-                <p>Pagamentos</p>
-            </div>
+        <div class="hero-photo">
+            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=900" alt="Cachorro feliz">
+        </div>
 
+        <div class="hero-decoration">🐾</div>
+    </div>
+</section>
+
+<!-- VANTAGENS -->
+<section class="advantages container">
+    <div class="advantage">
+        <span>🚚</span>
+        <div><strong>Entrega rápida</strong><small>Consulte nossa região</small></div>
+    </div>
+
+    <div class="advantage">
+        <span>💳</span>
+        <div><strong>Facilidade no pagamento</strong><small>Consulte as condições</small></div>
+    </div>
+
+    <div class="advantage">
+        <span>💚</span>
+        <div><strong>Qualidade garantida</strong><small>Produtos selecionados</small></div>
+    </div>
+
+    <div class="advantage">
+        <span>📱</span>
+        <div><strong>Atendimento online</strong><small>Fale com nossa equipe</small></div>
+    </div>
+</section>
+
+<!-- CATEGORIAS -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-title">
             <div>
-                ⏱️
-                <p>25-45min</p>
+                <span class="eyebrow">EXPLORE NOSSA LOJA</span>
+                <h2>Compre por categoria</h2>
             </div>
+            <a href="#produtos" class="see-all">Ver tudo →</a>
+        </div>
 
-            <div onclick="toggle('infoBox')">
-                ℹ️
-                <p>Info</p>
+
+        <div class="categories-grid">
+
+            <a href="catalogo/cachorro.html" class="category-card">
+                <div class="category-image dog">🐶</div>
+                <strong>Cachorros</strong>
+                <small>Ver produtos →</small>
+            </a>
+
+            <a href="catalogo/gato.html" class="category-card">
+                <div class="category-image cat">🐱</div>
+                <strong>Gatos</strong>
+                <small>Ver produtos →</small>
+            </a>
+
+            <a href="catalogo/ave.html" class="category-card">
+                <div class="category-image bird">🦜</div>
+                <strong>Aves</strong>
+                <small>Ver produtos →</small>
+            </a>
+
+            <a href="catalogo/peixe.html" class="category-card">
+                <div class="category-image fish">🐠</div>
+                <strong>Peixes</strong>
+                <small>Ver produtos →</small>
+            </a>
+
+            <a href="catalogo/acessorio.html" class="category-card">
+                <div class="category-image accessory">🦴</div>
+                <strong>Acessórios</strong>
+                <small>Ver produtos →</small>
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- OFERTAS -->
+<section class="products-section" id="ofertas">
+    <div class="container">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow orange">PREÇOS ESPECIAIS</span>
+                <h2>Ofertas para seu pet 🔥</h2>
+                <p>Confira nossos destaques.</p>
             </div>
+            <span class="offer-label">OFERTAS</span>
+        </div>
 
+        <div class="products-grid">
+
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="discount">-10%</span>
+                    <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500" alt="Ração para cães">
+                    <button class="favorite" aria-label="Favoritar">♡</button>
+                </div>
+                <div class="product-info">
+                    <small>RAÇÕES • CACHORROS</small>
+                    <h3>Ração Premium para Cães</h3>
+                    <div class="old-price">R$ 89,90</div>
+                    <div class="price">R$ 80,90</div>
+                    <small class="installment">Consulte condições de pagamento</small>
+                    <button class="add-cart" data-name="Ração Premium para Cães" data-price="80.90">ADICIONAR AO CARRINHO</button>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="discount">-15%</span>
+                    <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500" alt="Produto para cães">
+                    <button class="favorite" aria-label="Favoritar">♡</button>
+                </div>
+                <div class="product-info">
+                    <small>ACESSÓRIOS • CACHORROS</small>
+                    <h3>Coleira para Cachorro</h3>
+                    <div class="old-price">R$ 39,90</div>
+                    <div class="price">R$ 33,90</div>
+                    <small class="installment">Consulte condições de pagamento</small>
+                    <button class="add-cart" data-name="Coleira para Cachorro" data-price="33.90">ADICIONAR AO CARRINHO</button>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="discount">-10%</span>
+                    <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=500" alt="Gato">
+                    <button class="favorite" aria-label="Favoritar">♡</button>
+                </div>
+                <div class="product-info">
+                    <small>RAÇÕES • GATOS</small>
+                    <h3>Alimento Premium para Gatos</h3>
+                    <div class="old-price">R$ 69,90</div>
+                    <div class="price">R$ 62,90</div>
+                    <small class="installment">Consulte condições de pagamento</small>
+                    <button class="add-cart" data-name="Alimento Premium para Gatos" data-price="62.90">ADICIONAR AO CARRINHO</button>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="discount">-20%</span>
+                    <img src="https://images.unsplash.com/photo-1601758123927-196e8c6e6b1d?w=500" alt="Brinquedo para pets">
+                    <button class="favorite" aria-label="Favoritar">♡</button>
+                </div>
+                <div class="product-info">
+                    <small>BRINQUEDOS • PETS</small>
+                    <h3>Brinquedo Interativo</h3>
+                    <div class="old-price">R$ 49,90</div>
+                    <div class="price">R$ 39,90</div>
+                    <small class="installment">Consulte condições de pagamento</small>
+                    <button class="add-cart" data-name="Brinquedo Interativo" data-price="39.90">ADICIONAR AO CARRINHO</button>
+                </div>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+<!-- BANNER SECUNDÁRIO -->
+<section class="middle-banner container">
+    <div class="middle-banner-text">
+        <span>🐾 CARINHO QUE NÃO TEM PREÇO</span>
+        <h2>Seu melhor amigo merece todo cuidado do mundo!</h2>
+        <p>Na Paraná Petshop você encontra tudo para uma vida mais feliz e saudável.</p>
+        <a href="#produtos" class="btn btn-orange">CONFERIR PRODUTOS</a>
+    </div>
+    <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=700" alt="Cachorro">
+</section>
+
+<!-- PRODUTOS -->
+<section class="products-section all-products" id="produtos">
+    <div class="container">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">PARANÁ PETSHOP</span>
+                <h2>Mais produtos para seu pet</h2>
+                <p>Escolha o que seu companheiro precisa.</p>
             </div>
+        </div>
 
-            <!-- BOX PAGAMENTO -->
-            <div id="pagamentoBox" class="box hidden">
-            <p>✔ Pix</p>
-            <p>✔ Cartão</p>
-            <p>✔ Dinheiro</p>
-            </div>
+        <div class="products-grid" id="allProducts">
 
-            <!-- BOX INFO -->
-            <div id="infoBox" class="box hidden">
-            <p>🚴‍♀️ Entregas somente na região da Brasilandia e bairros proximos</p>
-            <p>📍 Endereço loja fisica: Rua Daniel cerri, 1049 - Jd Paraná sp </p>
-            <p>📞 Contato: (11) 93219-5719</p>
-            <p>📱 Siga-nos: @ChopperiadoGorde</p>
-            
-            </div>
-
-            <!-- slides  -->
-
-            <div class="slider">
-                <div class="slide active">
-                    <img src="fotos/banner.jpg">
+            <article class="product-card" data-category="Cachorros">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500" alt="Ração para cachorro">
                 </div>
-                <div class="slide">
-                    <img src="fotos/black.jpg">
+                <div class="product-info">
+                    <small>CACHORROS</small>
+                    <h3>Ração para Cães Adultos</h3>
+                    <div class="price">R$ 89,90</div>
+                    <button class="add-cart" data-name="Ração para Cães Adultos" data-price="89.90">ADICIONAR AO CARRINHO</button>
                 </div>
-                <div class="slide">
-                    <img src="fotos/gold.png">
+            </article>
+
+            <article class="product-card" data-category="Gatos">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=500" alt="Gato">
                 </div>
-                <div class="slide">
-                    <img src="fotos/combo_gold.jpg">
+                <div class="product-info">
+                    <small>GATOS</small>
+                    <h3>Alimento para Gatos</h3>
+                    <div class="price">R$ 65,90</div>
+                    <button class="add-cart" data-name="Alimento para Gatos" data-price="65.90">ADICIONAR AO CARRINHO</button>
                 </div>
-                <div class="slide">
-                    <img src="fotos/kit-cuia.png">
+            </article>
+
+            <article class="product-card" data-category="Acessórios">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1601758123927-196e8c6e6b1d?w=500" alt="Acessório pet">
                 </div>
-                <div class="slide">
-                    <img src="fotos/mansao.png">
+                <div class="product-info">
+                    <small>ACESSÓRIOS</small>
+                    <h3>Acessórios para Pets</h3>
+                    <div class="price">R$ 29,90</div>
+                    <button class="add-cart" data-name="Acessórios para Pets" data-price="29.90">ADICIONAR AO CARRINHO</button>
                 </div>
-                <div class="slide">
-                    <img src="fotos/royal.webp">
+            </article>
+
+            <article class="product-card" data-category="Aves">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=500" alt="Ave">
                 </div>
-                <div class="slide">
-                    <img src="fotos/tanq.jpg">
+                <div class="product-info">
+                    <small>AVES</small>
+                    <h3>Produtos para Aves</h3>
+                    <div class="price">R$ 24,90</div>
+                    <button class="add-cart" data-name="Produtos para Aves" data-price="24.90">ADICIONAR AO CARRINHO</button>
                 </div>
-                <div class="slide">
-                    <img src="fotos/rocks.jpg">
+            </article>
+
+            <article class="product-card" data-category="Peixes">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=500" alt="Peixes">
                 </div>
-                <div class="slide">
-                    <img src="fotos/doseternit.jpg">
+                <div class="product-info">
+                    <small>PEIXES</small>
+                    <h3>Produtos para Aquários</h3>
+                    <div class="price">R$ 19,90</div>
+                    <button class="add-cart" data-name="Produtos para Aquários" data-price="19.90">ADICIONAR AO CARRINHO</button>
                 </div>
-                <div class="slide">
-                    <img src="fotos/dosered.jpg">
+            </article>
+
+            <article class="product-card" data-category="Cachorros">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1535294435445-d7249524ef2e?w=500" alt="Brinquedo pet">
                 </div>
-                <div class="slide">
-                    <img src="fotos/dosetanq.jpg">
+                <div class="product-info">
+                    <small>CACHORROS</small>
+                    <h3>Brinquedos para Cães</h3>
+                    <div class="price">R$ 35,90</div>
+                    <button class="add-cart" data-name="Brinquedos para Cães" data-price="35.90">ADICIONAR AO CARRINHO</button>
                 </div>
-                <div class="slide">
-                    <img src="fotos/agua 500ml sgas.jpeg">
-                </div>
-                <div class="slide">
-                    <img src="fotos/coca cola 350ml.jpeg">
-                </div>
+            </article>
+
         </div>
 
+        <p class="empty-search" id="emptySearch" hidden>Nenhum produto encontrado.</p>
+    </div>
+</section>
 
-        <!-- ============================= -->
-        <h2>Doses</h2>
+<!-- NEWSLETTER / WHATSAPP -->
+<section class="newsletter">
+    <div class="container newsletter-content">
+        <div>
+            <span>🐾</span>
+            <h2>Precisou? A Paraná Petshop ajuda!</h2>
+            <p>Fale com nossa equipe e encontre os produtos ideais para seu pet.</p>
+        </div>
+        <a href="https://wa.me/5500000000000" target="_blank" class="btn btn-white">FALAR PELO WHATSAPP</a>
+    </div>
+</section>
 
-        <!-- DOSE ETERNIT -->
-        <div class="produto">
-            <img src="fotos/doseternit.jpg">
+</main>
 
-            <div class="produto-info">
-                <h3>Dose Eternit c/Baly - R$10,00</h3>
-                <p class="descricao">
-                    Dose de Eternit acompanhada de energético Baly. Escolha seu sabor.
-                </p>
-            </div>
-
-            <button
-                class="btn-add"
-                onclick="selecionarSaborEternit(event, this)">
-                +
-            </button>
+<!-- RODAPÉ -->
+<footer class="footer" id="contato">
+    <div class="container footer-grid">
+        <div>
+            <a href="#" class="logo footer-logo">🐾 PARANÁ <strong>PETSHOP</strong></a>
+            <p>Tudo para seu pet viver feliz, saudável e cheio de carinho.</p>
         </div>
 
-            
-
-        <!-- DOSE TANQUERAY - OS 3 TIPOS EM UM SÓ PRODUTO -->
-        <div class="produto">
-            <img src="fotos/dosetanq.jpg">
-
-            <div class="produto-info">
-                <h3>Dose Tanqueray - R$45,00</h3>
-                <p class="descricao">
-                    Escolha o sabor do Tanqueray e o energético.
-                </p>
-            </div>
-
-            <button
-                class="btn-add"
-                onclick="escolherGin(event, 'Dose Tanqueray', 45.00, this)">
-                +
-            </button>
+        <div>
+            <h3>Institucional</h3>
+            <a href="#inicio">Início</a>
+            <a href="#produtos">Produtos</a>
+            <a href="#ofertas">Ofertas</a>
         </div>
 
-
-        <!-- DOSE BEEFEATER - GIN -->
-        <div class="produto">
-            <img src="fotos/beefeater.jpg">
-
-            <div class="produto-info">
-                <h3>Dose Beefeater - R$35,00</h3>
-                <p class="descricao">
-                    Dose de gin Beefeater. Escolha o energético.
-                </p>
-            </div>
-
-            <button
-                class="btn-add"
-                onclick="escolherEnergeticoGin(event, 'Dose Beefeater', 35.00, this)">
-                +
-            </button>
+        <div>
+            <h3>Atendimento</h3>
+            <a href="https://wa.me/5500000000000" target="_blank">WhatsApp</a>
+            <a href="#contato">Fale conosco</a>
         </div>
 
-                <!-- DOSE gin rocks -->
-        <div class="produto">
-            <img src="fotos/rocks.jpg">
-            <h3>Dose Gin Rocks c/baly - R$13,00</h3>
-
-
-            <button
-                class="btn-add"
-                onclick="adicionarCesta(event, 'Dose Gin Rocks c/baly', 13.00, this)">
-                +
-            </button>
+        <div>
+            <h3>Redes sociais</h3>
+            <a href="#">Instagram</a>
+            <a href="#">Facebook</a>
         </div>
+    </div>
 
-        <!-- DOSE BLACK LABEL -->
-        <div class="produto">
-            <img src="fotos/doseblack.jpg">
-            <h3>Dose Black Label c/RedBull - R$45,00</h3>
+    <div class="copyright">
+        © 2026 Paraná Petshop. Todos os direitos reservados.
+    </div>
+</footer>
 
-            <button
-                class="btn-add"
-                onclick="adicionarCesta(event, 'Dose Black Label c/RedBull', 45.00, this)">
-                +
-            </button>
+<!-- CARRINHO LATERAL -->
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+        <h2>🛒 Meu carrinho</h2>
+        <button id="closeCart" aria-label="Fechar carrinho">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+        <p class="cart-empty">Seu carrinho está vazio.</p>
+    </div>
+
+    <div class="cart-footer">
+        <div class="cart-total">
+            <strong>Total:</strong>
+            <strong id="cartTotal">R$ 0,00</strong>
         </div>
-
-        <!-- DOSE RED LABEL -->
-        <div class="produto">
-            <img src="fotos/dosered.jpg">
-            <h3>Dose Red Label c/Redbull - R$30,00</h3>
-
-            <button
-                class="btn-add"
-                onclick="adicionarCesta(event, 'Dose Red Label c/Redbull', 30.00, this)">
-                +
-            </button>
-        </div>
-
-        <!-- DOSE CAVALO -->
-        <div class="produto">
-            <img src="fotos/dosecavalo.jpg">
-            <h3>Dose Cavalo c/redbull - R$25,00</h3>
-
-            <button
-                class="btn-add"
-                onclick="adicionarCesta(event, 'Dose Cavalo c/redbull', 25.00, this)">
-                +
-            </button>
-        </div>
+        <button class="btn btn-orange checkout-button" id="checkoutButton">FINALIZAR PEDIDO</button>
+    </div>
+</aside>
+    <a href="https://wa.me/5500000000000" class="whatsapp-float" target="_blank" aria-label="WhatsApp">✆</a>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script src="script.js"></script>
 
 
-
-        <!-- ============================= -->
-        <h2>Combos Premium</h2>
-        <!-- ============================= -->
-
-            <div class="produto">
-                <img src="fotos/black.jpg">
-                <h3>Combo Black Label - R$200,00</h3>
-                <button 
-                    class="btn-add" 
-                    onclick="adicionarCesta(event, 'Combo Black Label', 200.00, this)">
-                    +
-                </button>
-            </div>
-
-            <div class="produto">
-                <img src="fotos/tanq.jpg">
-                <h3>Combo Tanqueray - R$165,00</h3>
-                <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, 'Combo Tanqueray', 165.00, this)">
-                +
-                </button>
-            </div>
-
-            <div class="produto">
-                <img src="fotos/tanqr.jpg">
-                <h3>Combo Tanqueray Royale - R$174,99</h3>
-                <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, 'Combo Tanqueray Royale', 174.99, this)">
-                +
-                </button>
-            </div>
-
-            <div class="produto">
-                <img src="fotos/combo_gold.jpg">
-                <h3>Combo Gold Label - R$289,00</h3>
-                <button 
-                    class="btn-add" 
-                    onclick="adicionarCesta(event, 'Combo Gold Label', 289.00, this)">
-                    +
-                </button>
-            </div>
-
-            <div class="produto">
-                <img src="fotos/jack.jpg">
-                <h3>Combo Jack Daniels - R$200,00</h3>
-                <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, 'Combo Jack Daniels', 200.00, this)">
-                +
-                </button>
-            </div>
-
-        <!-- ============================= -->
-        <h2>🥤Sucos, Refrigerantes & Outros</h2>
-        <!-- ============================= -->
-
-        <div class="produto">
-            <img src="fotos/agua 500ml sgas.jpeg">
-            <h3>Água s/gas 500ml - R$5,00</h3>
-            <button 
-                class="btn-add"
-                onclick="adicionarCesta(event, 'Água s/gas', 5.00, this)">
-                +
-            </button>
-        </div>
-
-        <div class="produto">
-            <img src="fotos/coca cola 350ml.jpeg">
-            <h3>Coca-Cola 350ml - R$8,00</h3>
-            <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, 'Coca-Cola 350ml', 8.00, this)">
-                +
-            </button>
-        </div>
-
-        <div class="produto">
-            <img src="fotos/coquinha.png">
-            <h3>Coquinha 200ml  - R$4,00</h3>
-            <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, 'Coquinha', 4.00, this)">
-                +
-            </button>
-        </div>
-
-        <div class="produto">
-            <img src="fotos/delvalle.png">
-            <h3>Suco Del Valle Uva  - R$8,00</h3>
-            <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, 'Suco Del Valle uva', 8.00, this)">
-                +
-            </button>
-        </div>
-
-        <div class="produto">
-            <img src="fotos/delvalle.png">
-            <h3>Suco Del Valle Goiaba  - R$8,00</h3>
-            <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, ' Del Valle goiaba', 8.00, this)">
-                +
-            </button>
-        </div>
-
-        <div class="produto">
-            <img src="fotos/delvalle.png">
-            <h3>Suco Del Valle maracuja  - R$8,00</h3>
-            <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, ' Del Valle maracuja', 8.00, this)">
-                +
-            </button>
-        </div>
-
-        <div class="produto">
-            <img src="fotos/delvalle.png">
-            <h3>Suco Del Valle Pessego  - R$8,00</h3>
-            <button 
-                class="btn-add" 
-                onclick="adicionarCesta(event, 'del valle pessego', 8.00, this)">
-                +
-            </button>
-        </div>
-
-
-
-
-        <script>
-        // Escolha usada SOMENTE nas doses de gin.
-        function escolherGin(event, nome, preco, botao) {
-            event.stopPropagation();
-
-            const sabores = [
-                "Tanqueray Verde",
-                "Tanqueray Bossa Nova",
-                "Tanqueray Royale"
-            ];
-
-            const escolhaSabor = prompt(
-                "Escolha o sabor do Tanqueray:\n\n" +
-                "1 - Tanqueray Verde\n" +
-                "2 - Tanqueray Bossa Nova\n" +
-                "3 - Tanqueray Royale"
-            );
-
-            if (escolhaSabor === null) return;
-
-            const numeroSabor = parseInt(escolhaSabor);
-
-            if (isNaN(numeroSabor) || numeroSabor < 1 || numeroSabor > sabores.length) {
-                alert("Escolha um sabor válido.");
-                return;
-            }
-
-            const sabor = sabores[numeroSabor - 1];
-
-            const escolhaEnergetico = prompt(
-                "Escolha o energético:\n\n" +
-                "1 - Baly\n" +
-                "2 - Red Bull\n" +
-                "3 - Monster"
-            );
-
-            if (escolhaEnergetico === null) return;
-
-            const numeroEnergetico = parseInt(escolhaEnergetico);
-            const energeticos = ["Baly", "Red Bull", "Monster"];
-
-            if (
-                isNaN(numeroEnergetico) ||
-                numeroEnergetico < 1 ||
-                numeroEnergetico > energeticos.length
-            ) {
-                alert("Escolha um energético válido.");
-                return;
-            }
-
-            const energetico = energeticos[numeroEnergetico - 1];
-
-            adicionarCesta(
-                event,
-                `${nome} - ${sabor} + ${energetico}`,
-                preco,
-                botao
-            );
-        }
-
-        // Beefeater é gin, então permite escolher apenas o energético.
-        function escolherEnergeticoGin(event, nome, preco, botao) {
-            event.stopPropagation();
-
-            const escolha = prompt(
-                "Escolha o energético:\n\n" +
-                "1 - Red Bull cereja\n" +
-                "2 - Red Bull morango c/pessego\n" +
-                "3 - Red Bull melancia\n" +
-                "4 - Red Bull tropical\n" +
-                "5 - Red Bull zero acucar\n" +
-                "6 - Monster"
-            );
-
-            if (escolha === null) return;
-
-            const numero = parseInt(escolha);
-            const energeticos = ["Red Bull cereja", "Red Bull morango c/pessego", "Red Bull melancia",
-            "Red Bull tropical", "Red Bull zero acucar", "Monster"];
-
-            if (isNaN(numero) || numero < 1 || numero > energeticos.length) {
-                alert("Escolha um energético válido.");
-                return;
-            }
-
-            const energetico = energeticos[numero - 1];
-
-            adicionarCesta(
-                event,
-                `${nome} + ${energetico}`,
-                preco,
-                botao
-            );
-        }
-        </script>
-
-        <script src="script.js"></script>
-        <footer class="footer">
-            <p>© 2026 Chopperia Gorde - Todos os direitos reservados</p>
-            <p>Desenvolvido por: <strong> @ofelipeee__ </strong></p>
-            <a href="politica-privacidade.html" 
-            style="color: #ebac4d; text-decoration: none;">
-                Política de Privacidade</a>
-        </footer>
-    
-    </body>
+</body>
 </html>

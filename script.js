@@ -1,740 +1,228 @@
-// TOGGLE - INFO / PAGAMENTOS
-function toggle(id) {
 
-    const elemento =
-        document.getElementById(id);
+(() => {
+    "use strict";
 
-    if (!elemento) {
-        return;
-    }
+    // WHATSAPP DA LOJA
+    const WHATSAPP = "5500000000000";
 
-    elemento.classList.toggle("hidden");
+    // ELEMENTOS DO CARRINHO
+    const cart = [];
 
-}
-// ================== TOGGLE BOX ==================
-function toggle(id){
-  let el = document.getElementById(id);
-  el.classList.toggle('hidden');
-}
+    const cartButton = document.getElementById("cartButton");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartOverlay = document.getElementById("cartOverlay");
+    const cartItems = document.getElementById("cartItems");
 
-// ================== SLIDER ==================
-let slides = document.querySelectorAll('.slide');
-let dots = document.querySelectorAll('.dot');
-let index = 0;
-
-function mostrarSlide(i){
-  if(slides.length === 0) return;
-
-  slides.forEach(s => s.classList.remove('active'));
-  if(dots.length) dots.forEach(d => d.classList.remove('active'));
-
-  slides[i].classList.add('active');
-  if(dots.length) dots[i].classList.add('active');
-}
-
-function trocarSlide(){
-  if(slides.length === 0) return;
-
-  index = (index + 1) % slides.length;
-  mostrarSlide(index);
-}
-
-function irSlide(i){
-  index = i;
-  mostrarSlide(index);
-}
-
-// AUTO SLIDE
-setInterval(trocarSlide, 2000);
-
-// RODA SEMPRE QUE ABRIR A PÁGINA
-document.addEventListener("DOMContentLoaded", function () {
-  atualizarCarrinhoFloat();
-});
-
-// =====================================================
-// FORMATAR PREÇO
-// =====================================================
-
-function formatarPreco(valor) {
-
-    return Number(valor)
-        .toFixed(2)
-        .replace(".", ",");
-
-}
-// =====================================================
-// STATUS AUTOMÁTICO DA CHOPPERIA
-// =====================================================
-
-function atualizarStatusLoja() {
-
-    const status = document.getElementById("statusLoja");
-
-    if (!status) {
-        return;
-    }
-
-    const agora = new Date();
-
-    const dia = agora.getDay(); 
-    // 0 = Domingo
-    // 1 = Segunda
-    // 2 = Terça
-    // 3 = Quarta
-    // 4 = Quinta
-    // 5 = Sexta
-    // 6 = Sábado
-
-    const hora = agora.getHours();
-    const minuto = agora.getMinutes();
-
-    const minutosAgora = hora * 60 + minuto;
-
-    let aberto = false;
-
-
-    // ================================================
-    // TERÇA, QUARTA E QUINTA
-    // 14:00 às 22:00
-    // ================================================
-
-    if (dia >= 2 && dia <= 4) {
-
-        if (
-            minutosAgora >= 14 * 60 &&
-            minutosAgora < 22 * 60
-        ) {
-            aberto = true;
-        }
-
-    }
-
-
-    // ================================================
-    // SEXTA
-    // 14:00 até 02:00
-    // ================================================
-
-    if (dia === 5) {
-
-        if (minutosAgora >= 14 * 60) {
-            aberto = true;
-        }
-
-    }
-
-
-    // ================================================
-    // SÁBADO
-    // 00:00 até 02:00
-    // OU
-    // 14:00 até 00:00
-    // ================================================
-
-    if (dia === 6) {
-
-        if (
-            minutosAgora < 2 * 60 ||
-            minutosAgora >= 14 * 60
-        ) {
-            aberto = true;
-        }
-
-    }
-
-
-    // ================================================
-    // DOMINGO
-    // 00:00 até 02:00
-    // OU
-    // 14:00 até 00:00
-    // ================================================
-
-    if (dia === 0) {
-
-        if (
-            minutosAgora < 2 * 60 ||
-            minutosAgora >= 14 * 60
-        ) {
-            aberto = true;
-        }
-
-    }
-
-
-    // ================================================
-    // SEGUNDA DE MADRUGADA
-    // 00:00 até 02:00
-    // referente ao domingo
-    // ================================================
-
-    if (dia === 1) {
-
-        if (minutosAgora < 2 * 60) {
-            aberto = true;
-        }
-
-    }
-
-
-    // ================================================
-    // MOSTRAR STATUS
-    // ================================================
-
-    if (aberto) {
-
-        status.textContent = "● ABERTO";
-        status.className = "status aberto";
-
-    } else {
-
-        status.textContent = "● FECHADO";
-        status.className = "status fechado";
-
-    }
-
-}
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
-
-        atualizarBotoes();
-
-        atualizarCarrinho();
-
-        atualizarMiniCarrinho();
-
-        atualizarStatusLoja();
-
-    }
-);
-
-// =====================================================
-// CARRINHO
-// =====================================================
-
-let cesta = JSON.parse(localStorage.getItem("cesta")) || [];
-
-// =====================================================
-// SALVAR CESTA
-// =====================================================
-
-function salvarCesta() {
-
-    localStorage.setItem(
-        "cesta",
-        JSON.stringify(cesta)
-    );
-
-}
-
-// =====================================================
-// ADICIONAR PRODUTO
-// =====================================================
-
-function adicionarCesta(event, nome, preco) {
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    let produto = cesta.find(
-        item => item.nome === nome
-    );
-
-    if (produto) {
-
-        produto.quantidade++;
-
-    } else {
-
-        cesta.push({
-
-            nome: nome,
-            preco: preco,
-            quantidade: 1
-
+    // FORMATAÇÃO DE VALORES
+    function money(value) {
+        return value.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
         });
-
     }
 
-    salvarCesta();
-
-    atualizarBotoes();
-    atualizarCarrinho();
-    atualizarMiniCarrinho();
-
-}
-
-// =====================================================
-// AUMENTAR PRODUTO
-// =====================================================
-
-function aumentarProduto(nome) {
-
-    let produto = cesta.find(
-        item => item.nome === nome
-    );
-
-    if (produto) {
-
-        produto.quantidade++;
-
+    // ABRIR CARRINHO
+    function openCart() {
+        cartDrawer.classList.add("active");
+        cartOverlay.classList.add("active");
     }
 
-    salvarCesta();
-
-    atualizarBotoes();
-    atualizarCarrinho();
-    atualizarMiniCarrinho();
-
-}
-
-// =====================================================
-// DIMINUIR PRODUTO
-// =====================================================
-
-function diminuirProduto(nome) {
-
-    let index = cesta.findIndex(
-        item => item.nome === nome
-    );
-
-    if (index === -1) {
-        return;
+    // FECHAR CARRINHO
+    function closeCart() {
+        cartDrawer.classList.remove("active");
+        cartOverlay.classList.remove("active");
     }
 
-    cesta[index].quantidade--;
+    // ATUALIZAR CARRINHO
+    function renderCart() {
+        const count = cart.reduce(
+            (sum, item) => sum + item.quantity, 0
+        );
 
-    if (cesta[index].quantidade <= 0) {
+        const total = cart.reduce(
+            (sum, item) => sum + item.price * item.quantity, 0
+        );
 
-        cesta.splice(index, 1);
+        document.getElementById("cartCount").textContent = count;
+        document.getElementById("cartTotal").textContent = money(total);
 
+        if (!cart.length) {
+            cartItems.innerHTML =
+                '<p class="cart-empty">Seu carrinho está vazio.</p>';
+            return;
+        }
+
+        cartItems.innerHTML = cart.map((item, index) => `
+            <div class="cart-item">
+                <div>
+                    <strong>${item.name}</strong>
+                    <small>${money(item.price)} cada</small>
+
+                    <div class="quantity">
+                        <button data-action="minus" data-index="${index}">−</button>
+                        <span>${item.quantity}</span>
+                        <button data-action="plus" data-index="${index}">+</button>
+                    </div>
+                </div>
+
+                <div class="cart-item-side">
+                    <strong>${money(item.price * item.quantity)}</strong>
+                    <button class="remove-item"
+                        data-action="remove"
+                        data-index="${index}">
+                        Remover
+                    </button>
+                </div>
+            </div>
+        `).join("");
     }
 
-    salvarCesta();
+    // ADICIONAR PRODUTOS
+    document.querySelectorAll(".add-cart").forEach(button => {
+        button.addEventListener("click", () => {
+            const name = button.dataset.name;
+            const price = Number(button.dataset.price);
 
-    atualizarBotoes();
-    atualizarCarrinho();
-    atualizarMiniCarrinho();
+            const existing = cart.find(item => item.name === name);
 
-}
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({
+                    name,
+                    price,
+                    quantity: 1
+                });
+            }
 
-// =====================================================
-// REMOVER PRODUTO
-// =====================================================
+            renderCart();
+            openCart();
+        });
+    });
 
-function removerProduto(nome) {
+    // CONTROLES DE QUANTIDADE E REMOÇÃO
+    cartItems.addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
 
-    cesta = cesta.filter(
-        item => item.nome !== nome
-    );
+        if (!button) return;
 
-    salvarCesta();
+        const index = Number(button.dataset.index);
+        const action = button.dataset.action;
+        const item = cart[index];
 
-    atualizarBotoes();
-    atualizarCarrinho();
-    atualizarMiniCarrinho();
+        if (!item) return;
 
-}
+        if (action === "plus") {
+            item.quantity++;
+        }
 
-// =====================================================
-// ATUALIZAR BOTÕES DOS PRODUTOS
-// =====================================================
+        if (action === "minus") {
+            item.quantity--;
 
-function atualizarBotoes() {
+            if (item.quantity <= 0) {
+                cart.splice(index, 1);
+            }
+        }
 
-    document
-        .querySelectorAll(".btn-add")
-        .forEach(botao => {
+        if (action === "remove") {
+            cart.splice(index, 1);
+        }
 
-            let onclick =
-                botao.getAttribute("onclick");
+        renderCart();
+    });
 
-            if (!onclick) {
+    // EVENTOS DO CARRINHO
+    cartButton.addEventListener("click", openCart);
+
+    document.getElementById("closeCart")
+        .addEventListener("click", closeCart);
+
+    cartOverlay.addEventListener("click", closeCart);
+
+    // FINALIZAR PEDIDO
+    document.getElementById("checkoutButton")
+        .addEventListener("click", () => {
+
+            if (!cart.length) {
+                alert("Adicione produtos ao carrinho primeiro!");
                 return;
             }
 
-            let produtoEncontrado =
-                cesta.find(item =>
-                    onclick.includes(
-                        "'" + item.nome + "'"
-                    )
-                );
-
-            if (produtoEncontrado) {
-
-                botao.innerHTML =
-                    produtoEncontrado.quantidade;
-
-            } else {
-
-                botao.innerHTML = "+";
-
+            if (WHATSAPP === "5500000000000") {
+                alert("Configure o WhatsApp da loja no script.js antes de receber pedidos.");
+                return;
             }
 
-        });
-
-}
-
-// =====================================================
-// ATUALIZAR CARRINHO FLUTUANTE
-// =====================================================
-
-function atualizarCarrinho() {
-
-    const carrinho =
-        document.getElementById("carrinhoFloat");
-
-    const contador =
-        document.getElementById("qtd-carrinho");
-
-    if (!carrinho || !contador) {
-        return;
-    }
-
-    let quantidadeTotal = 0;
-
-    cesta.forEach(produto => {
-
-        quantidadeTotal +=
-            produto.quantidade;
-
-    });
-
-    contador.textContent =
-        quantidadeTotal;
-
-    if (quantidadeTotal > 0) {
-
-        carrinho.classList.remove("hidden");
-
-    } else {
-
-        carrinho.classList.add("hidden");
-
-    }
-
-}
-
-// =====================================================
-// ABRIR MINI CARRINHO
-// =====================================================
-
-function abrirMiniCarrinho() {
-
-    if (cesta.length === 0) {
-
-        alert("Sua cesta está vazia!");
-
-        return;
-
-    }
-
-    const miniCarrinho =
-        document.getElementById("miniCarrinho");
-
-    if (!miniCarrinho) {
-        return;
-    }
-
-    miniCarrinho.classList.remove("hidden");
-
-    document.body.classList.add("carrinho-aberto");
-
-    atualizarMiniCarrinho();
-
-}
-
-// =====================================================
-// FECHAR MINI CARRINHO
-// =====================================================
-
-function fecharMiniCarrinho() {
-
-    const miniCarrinho =
-        document.getElementById("miniCarrinho");
-
-    if (!miniCarrinho) {
-        return;
-    }
-
-    miniCarrinho.classList.add("hidden");
-
-    document.body.classList.remove("carrinho-aberto");
-
-}
-
-// =====================================================
-// ATUALIZAR MINI CARRINHO
-// =====================================================
-
-function atualizarMiniCarrinho() {
-
-    const lista =
-        document.getElementById("miniLista");
-
-    if (!lista) {
-        return;
-    }
-
-    lista.innerHTML = "";
-
-    if (cesta.length === 0) {
-
-        lista.innerHTML = `
-            <div class="cesta-vazia">
-                <p>🛒 Sua cesta está vazia.</p>
-                <small>Adicione algum produto para continuar.</small>
-            </div>
-        `;
-
-        fecharMiniCarrinho();
-
-        return;
-    }
-
-    // =================================================
-    // PRODUTOS
-    // =================================================
-
-    cesta.forEach(produto => {
-
-        const subtotal =
-            produto.preco *
-            produto.quantidade;
-
-        const item =
-            document.createElement("div");
-
-        item.className =
-            "mini-item";
-
-        item.innerHTML = `
-
-            <div class="mini-info">
-
-                <strong>
-                    ${produto.nome}
-                </strong>
-
-                <span>
-                    R$ ${produto.preco
-                        .toFixed(2)
-                        .replace(".", ",")}
-                    cada
-                </span>
-
-            </div>
-
-
-            <div class="mini-controles">
-
-                <button
-                    class="btn-qtd"
-                    onclick="diminuirProduto('${produto.nome}')">
-                    −
-                </button>
-
-                <span class="quantidade">
-                    ${produto.quantidade}
-                </span>
-
-                <button
-                    class="btn-qtd"
-                    onclick="aumentarProduto('${produto.nome}')">
-                    +
-                </button>
-
-                <button
-                    class="btn-remover"
-                    onclick="removerProduto('${produto.nome}')">
-                    🗑️
-                </button>
-
-            </div>
-
-
-            <div class="mini-subtotal">
-
-                R$ ${subtotal
-                    .toFixed(2)
-                    .replace(".", ",")}
-
-            </div>
-
-        `;
-
-        lista.appendChild(item);
-
-    });
-
-
-    // =================================================
-    // TOTAL
-    // =================================================
-
-    let total = 0;
-
-    cesta.forEach(produto => {
-
-        total +=
-            produto.preco *
-            produto.quantidade;
-
-    });
-
-    const totalElemento =
-        document.createElement("div");
-
-    totalElemento.className =
-        "mini-total";
-
-    totalElemento.innerHTML = `
-
-        <span>Total do pedido</span>
-
-        <strong>
-            R$ ${total
-                .toFixed(2)
-                .replace(".", ",")}
-        </strong>
-
-    `;
-
-    lista.appendChild(totalElemento);
-
-}
-
-
-// =====================================================
-// FINALIZAR PEDIDO
-// =====================================================
-
-function irFinalizar() {
-
-    if (cesta.length === 0) {
-
-        alert("Sua cesta está vazia!");
-
-        return;
-
-    }
-
-    window.location.href =
-        "finalizar.html";
-
-}
-
-
-// =====================================================
-// PAGAMENTOS / INFO
-// =====================================================
-
-function toggle(id) {
-
-    const elemento =
-        document.getElementById(id);
-
-    if (!elemento) {
-        return;
-    }
-
-    elemento.classList.toggle("hidden");
-
-}
-
-// =====================================================
-// FECHAR MINI CARRINHO CLICANDO FORA
-// =====================================================
-
-document.addEventListener(
-    "click",
-    function(event) {
-
-        const miniCarrinho =
-            document.getElementById("miniCarrinho");
-
-        const conteudo =
-            document.querySelector(
-                ".mini-carrinho-conteudo"
+            const total = cart.reduce(
+                (sum, item) => sum + item.price * item.quantity, 0
             );
 
-        const carrinho =
-            document.getElementById("carrinhoFloat");
+            let message =
+                "Olá! Gostaria de fazer um pedido na Paraná Petshop:\n\n";
 
+            cart.forEach(item => {
+                message +=
+                    `${item.quantity}x ${item.name} - ${money(item.price * item.quantity)}\n`;
+            });
 
-        if (
-            miniCarrinho &&
-            !miniCarrinho.classList.contains("hidden") &&
-            event.target === miniCarrinho
-        ) {
+            message += `\nTOTAL: ${money(total)}`;
+            message += "\n\nAguardo confirmação do pedido!";
 
-            fecharMiniCarrinho();
+            window.open(
+                `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`,
+                "_blank"
+            );
+        });
 
-        }
+    // PESQUISA DE PRODUTOS
+    const searchInput = document.getElementById("searchInput");
 
+    function searchProducts() {
+        const term = searchInput.value
+            .trim()
+            .toLocaleLowerCase("pt-BR");
+
+        let visible = 0;
+
+        document.querySelectorAll("#allProducts .product-card")
+            .forEach(card => {
+
+                const match = card.textContent
+                    .toLocaleLowerCase("pt-BR")
+                    .includes(term);
+
+                card.hidden = !match;
+
+                if (match) visible++;
+            });
+
+        document.getElementById("emptySearch").hidden = visible > 0;
+
+        document.getElementById("produtos").scrollIntoView({
+            behavior: "smooth"
+        });
     }
-);
-function selecionarSaborEternit(event, botao) {
 
-    event.stopPropagation();
+    document.getElementById("searchButton")
+        .addEventListener("click", searchProducts);
 
-    const sabores = [
-        "Baly Melancia",
-        "Baly Morango",
-        "Baly Uva",
-        "Baly Tropical",
-        "Baly Maçã Verde"
-    ];
-
-    let mensagem = "Escolha o sabor do Baly:\n\n";
-
-    sabores.forEach((sabor, index) => {
-        mensagem += `${index + 1} - ${sabor}\n`;
+    searchInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            searchProducts();
+        }
     });
 
-    mensagem += "\nDigite o número do sabor:";
+    // FAVORITOS
+    document.querySelectorAll(".favorite").forEach(button => {
+        button.addEventListener("click", () => {
+            button.classList.toggle("favorited");
 
-    const escolha = prompt(mensagem);
+            button.textContent =
+                button.classList.contains("favorited") ? "♥" : "♡";
+        });
+    });
 
-    if (escolha === null) {
-        return;
-    }
+    // INICIALIZAÇÃO
+    renderCart();
 
-    const numero = parseInt(escolha);
-
-    if (isNaN(numero) || numero < 1 || numero > sabores.length) {
-        alert("Escolha um sabor válido.");
-        return;
-    }
-
-    const saborEscolhido = sabores[numero - 1];
-
-    // Adiciona ao carrinho
-    adicionarCesta(
-        event,
-        `Dose Eternit c/Baly - ${saborEscolhido}`,
-        10.00,
-        botao
-    );
-}
-
-
-
-
-// =====================================================
-// ATUALIZAR STATUS AUTOMATICAMENTE
-// =====================================================
-
-// Atualiza a cada 30 segundos
-
-setInterval(
-    atualizarStatusLoja,
-    30000
-);
-
-
-
-
-
+})();
