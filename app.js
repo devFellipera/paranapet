@@ -2,230 +2,690 @@
 (() => {
     "use strict";
 
-    const catalog = document.body.dataset.catalog;
+    // ==========================================
+    // 1. CONFIGURAÇÃO DO SUPABASE
+    // ==========================================
 
-    if (catalog !== "Cachorros") return;
+    const config = window.PARANA_CONFIG;
 
-    const products = [
-        {
-            id: 1,
-            name: "Ração Premium para Cães Adultos 10kg",
-            category: "Rações",
-            price: 119.90,
-            image: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500"
-        },
-        {
-            id: 2,
-            name: "Ração para Filhotes 3kg",
-            category: "Rações",
-            price: 69.90,
-            image: "https://images.unsplash.com/photo-1582798358481-d199fb7347bb?w=500"
-        },
-        {
-            id: 3,
-            name: "Petisco Natural para Cachorros",
-            category: "Petiscos",
-            price: 19.90,
-            image: "https://images.unsplash.com/photo-1601758123927-196e8c6e6b1d?w=500"
-        },
-        {
-            id: 4,
-            name: "Biscoito para Cães 500g",
-            category: "Petiscos",
-            price: 14.90,
-            image: "https://images.unsplash.com/photo-1582798358481-d199fb7347bb?w=500"
-        },
-        {
-            id: 5,
-            name: "Brinquedo Mordedor para Cães",
-            category: "Brinquedos",
-            price: 29.90,
-            image: "https://images.unsplash.com/photo-1535294435445-d7249524ef2e?w=500"
-        },
-        {
-            id: 6,
-            name: "Caminha Confortável para Cachorro",
-            category: "Acessórios",
-            price: 89.90,
-            image: "https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?w=500"
-        },
-        {
-            id: 7,
-            name: "Shampoo para Cachorros 500ml",
-            category: "Higiene",
-            price: 24.90,
-            image: "https://images.unsplash.com/photo-1601758123927-196e8c6e6b1d?w=500"
-        },
-        {
-            id: 8,
-            name: "Coleira Ajustável para Cães",
-            category: "Acessórios",
-            price: 34.90,
-            image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500"
-        }
-    ];
+    if (!config?.supabaseUrl || !config?.supabaseKey) {
+        console.error("Paraná Petshop: configuração do Supabase não encontrada.");
+        return;
+    }
+
+    if (!window.supabase) {
+        console.error("Paraná Petshop: biblioteca Supabase não carregada.");
+        return;
+    }
+
+    const supabaseClient = window.supabase.createClient(
+        config.supabaseUrl,
+        config.supabaseKey
+    );
+
+    // ==========================================
+    // 2. IDENTIFICAÇÃO DA PÁGINA
+    // ==========================================
+
+    function normalize(value) {
+        return String(value || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim()
+            .toLowerCase();
+    }
+
+    const catalogElement = document.body?.dataset?.catalog || "";
+    const isHome =
+        document.body?.dataset?.page === "home" || !catalogElement;
+
+    const catalogMap = {
+        cachorros: "cachorro",
+        cachorro: "cachorro",
+        gatos: "gato",
+        gato: "gato",
+        aves: "ave",
+        ave: "ave",
+        peixes: "peixe",
+        peixe: "peixe",
+        acessorios: "acessorio",
+        acessorio: "acessorio"
+    };
+
+    const catalogSlug = catalogMap[normalize(catalogElement)];
+
+    if (!isHome && !catalogSlug) {
+        console.error(
+            "Paraná Petshop: catálogo inválido. Verifique o data-catalog do HTML.",
+            catalogElement
+        );
+        return;
+    }
+
+    // ==========================================
+    // 3. ELEMENTOS E UTILITÁRIOS
+    // ==========================================
 
     const $ = id => document.getElementById(id);
 
     const money = value =>
-        value.toLocaleString("pt-BR", {
+        Number(value || 0).toLocaleString("pt-BR", {
             style: "currency",
             currency: "BRL"
         });
 
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    // ==========================================
+    // 4. ESTADO E PERSISTÊNCIA DO CARRINHO
+    // ==========================================
+
+    let products = [];
     let filter = "todos";
     let search = "";
     let sort = "default";
-    let cart = [];
 
-    function renderProducts() {
+    const CART_STORAGE_KEY = "paranapet_cart_v1";
+
+    function carregarCarrinhoSalvo() {
+        try {
+            const saved = localStorage.getItem(CART_STORAGE_KEY);
+
+            if (!saved) return [];
+
+            const parsed = JSON.parse(saved);
+
+            if (!Array.isArray(parsed)) return [];
+
+            return parsed
+                .filter(item =>
+                    item &&
+                    item.id !== undefined &&
+                    item.name &&
+                    Number(item.price) >= 0 &&
+                    Number(item.quantity) > 0
+                )
+                .map(item => ({
+                    ...item,
+                    price: Number(item.price),
+                    quantity: Number(item.quantity)
+                }));
+
+        } catch (error) {
+            console.error("Erro ao recuperar carrinho:", error);
+            return [];
+        }
+    }
+
+    let cart = carregarCarrinhoSalvo();
+
+    function salvarCarrinho() {
+        try {
+            localStorage.setItem(
+                CART_STORAGE_KEY,
+                JSON.stringify(cart)
+            );
+        } catch (error) {
+            console.error("Erro ao salvar carrinho:", error);
+        }
+    }
+
+    // ==========================================
+    // 5. CONVERTER PRODUTOS
+    // ==========================================
+
+    function prepareProducts(data) {
+        return (data || []).map(product => {
+            const price = Number(product.price || 0);
+
+            const promotionalPrice =
+                product.promotional_price !== null
+                    ? Number(product.promotional_price)
+                    : null;
+
+            const hasPromotion =
+                promotionalPrice !== null &&
+                promotionalPrice > 0 &&
+                promotionalPrice < price;
+
+            return {
+                ...product,
+                price,
+                promotional_price: promotionalPrice,
+                finalPrice: hasPromotion ? promotionalPrice : price,
+                category: product.subcategory || "Geral",
+                image: product.image_url || ""
+            };
+        });
+    }
+
+    // ==========================================
+    // 6. BUSCAR PRODUTOS NO SUPABASE
+    // ==========================================
+
+    async function fetchProducts() {
+        const { data, error } = await supabaseClient
+            .from("products")
+            .select(`
+                id,
+                name,
+                description,
+                category_id,
+                subcategory,
+                price,
+                promotional_price,
+                image_url,
+                available,
+                active,
+                featured,
+                show_on_home,
+                display_order,
+                created_at
+            `)
+            .eq("available", true)
+            .eq("active", true)
+            .order("display_order", { ascending: true })
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        return prepareProducts(data);
+    }
+
+    // ==========================================
+    // 7. CARREGAR PÁGINA INICIAL
+    // ==========================================
+
+    async function loadHomeProducts() {
+        const featuredContainer = $("featuredProducts");
+        const allContainer = $("allProducts");
+
+        if (!featuredContainer && !allContainer) {
+            console.error(
+                "Paraná Petshop: elementos featuredProducts e allProducts não encontrados."
+            );
+            return;
+        }
+
+        if (featuredContainer) {
+            featuredContainer.innerHTML = "<p>Carregando ofertas...</p>";
+        }
+
+        if (allContainer) {
+            allContainer.innerHTML = "<p>Carregando produtos...</p>";
+        }
+
+        try {
+            products = await fetchProducts();
+
+            const featuredProducts = products.filter(
+                product => product.featured === true
+            );
+
+            const homeProducts = products.filter(
+                product => product.show_on_home === true
+            );
+
+            renderProductCards(featuredContainer, featuredProducts);
+            renderProductCards(allContainer, homeProducts);
+
+            console.log("Paraná Petshop: página inicial carregada.", {
+                total: products.length,
+                ofertas: featuredProducts.length,
+                produtosNaVitrine: homeProducts.length
+            });
+
+        } catch (error) {
+            console.error(
+                "Erro ao carregar produtos da página inicial:",
+                error
+            );
+
+            if (featuredContainer) {
+                featuredContainer.innerHTML = `
+                    <p class="catalog-error">
+                        Não foi possível carregar as ofertas.
+                    </p>
+                `;
+            }
+
+            if (allContainer) {
+                allContainer.innerHTML = `
+                    <p class="catalog-error">
+                        Não foi possível carregar os produtos.
+                    </p>
+                `;
+            }
+        }
+    }
+
+    // ==========================================
+    // 8. CARREGAR CATÁLOGO
+    // ==========================================
+
+    async function loadCatalogProducts() {
+        const container = $("catalogProducts");
+
+        if (!container) {
+            console.error(
+                "Paraná Petshop: elemento catalogProducts não encontrado."
+            );
+            return;
+        }
+
+        container.innerHTML = "<p>Carregando produtos...</p>";
+
+        try {
+            const { data: category, error: categoryError } =
+                await supabaseClient
+                    .from("categories")
+                    .select("id, name, slug")
+                    .eq("slug", catalogSlug)
+                    .eq("active", true)
+                    .maybeSingle();
+
+            if (categoryError) throw categoryError;
+
+            if (!category) {
+                throw new Error(
+                    `Categoria "${catalogSlug}" não encontrada ou inativa.`
+                );
+            }
+
+            const { data, error } = await supabaseClient
+                .from("products")
+                .select(`
+                    id,
+                    name,
+                    description,
+                    category_id,
+                    subcategory,
+                    price,
+                    promotional_price,
+                    image_url,
+                    available,
+                    active,
+                    featured,
+                    show_on_home,
+                    display_order,
+                    created_at
+                `)
+                .eq("category_id", category.id)
+                .eq("available", true)
+                .eq("active", true)
+                .order("display_order", { ascending: true })
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            products = prepareProducts(data);
+
+            renderFilters();
+            renderCatalogProducts();
+
+            console.log(
+                `Paraná Petshop: ${products.length} produto(s) carregado(s) no catálogo ${catalogSlug}.`
+            );
+
+        } catch (error) {
+            console.error("Erro ao carregar catálogo:", error);
+
+            products = [];
+
+            container.innerHTML = `
+                <p class="catalog-error">
+                    Não foi possível carregar os produtos.
+                    Tente novamente mais tarde.
+                </p>
+            `;
+
+            if ($("productCount")) {
+                $("productCount").textContent =
+                    "Erro ao carregar produtos";
+            }
+        }
+    }
+
+    // ==========================================
+    // 9. FILTROS DE SUBCATEGORIA
+    // ==========================================
+
+    function renderFilters() {
+        document.querySelectorAll("[data-filter]").forEach(button => {
+            const value = button.dataset.filter;
+
+            if (normalize(value) === "todos") {
+                button.hidden = false;
+                button.classList.toggle("active", filter === "todos");
+                return;
+            }
+
+            const exists = products.some(product =>
+                normalize(product.category) === normalize(value)
+            );
+
+            button.hidden = !exists;
+
+            button.classList.toggle(
+                "active",
+                normalize(filter) === normalize(value)
+            );
+        });
+    }
+
+    // ==========================================
+    // 10. EXIBIR CARDS DOS PRODUTOS
+    // ==========================================
+
+    function renderProductCards(container, list) {
+        if (!container) return;
+
+        if (!list.length) {
+            container.innerHTML = `
+                <p class="catalog-empty">
+                    Nenhum produto disponível nesta seção.
+                </p>
+            `;
+            return;
+        }
+
+        container.innerHTML = list.map(product => {
+            const name = escapeHTML(product.name);
+            const category = escapeHTML(product.category);
+            const description = escapeHTML(product.description || "");
+            const image = escapeHTML(product.image);
+
+            const hasPromotion =
+                product.promotional_price !== null &&
+                product.promotional_price > 0 &&
+                product.promotional_price < product.price;
+
+            const priceHTML = hasPromotion
+                ? `
+                    <div class="old-price">${money(product.price)}</div>
+                    <div class="price">${money(product.finalPrice)}</div>
+                `
+                : `<div class="price">${money(product.finalPrice)}</div>`;
+
+            const imageHTML = image
+                ? `<img src="${image}" alt="${name}" loading="lazy">`
+                : `<div class="product-no-image">Sem imagem</div>`;
+
+            return `
+                <article class="product-card">
+
+                    <div class="product-image">
+                        ${imageHTML}
+                    </div>
+
+                    <div class="product-info">
+
+                        <small>${category.toUpperCase()}</small>
+
+                        <h3>${name}</h3>
+
+                        ${description
+                            ? `<p class="product-description">${description}</p>`
+                            : ""
+                        }
+
+                        ${priceHTML}
+
+                        <small class="installment">
+                            Consulte condições de pagamento
+                        </small>
+
+                        <button
+                            type="button"
+                            class="add-cart"
+                            data-add="${escapeHTML(product.id)}"
+                        >
+                            ADICIONAR AO CARRINHO
+                        </button>
+
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    // ==========================================
+    // 11. EXIBIR PRODUTOS DO CATÁLOGO
+    // ==========================================
+
+    function renderCatalogProducts() {
+        const container = $("catalogProducts");
+
+        if (!container) return;
+
         let list = products.filter(product => {
             const matchesCategory =
-                filter === "todos" || product.category === filter;
+                filter === "todos" ||
+                normalize(product.category) === normalize(filter);
 
-            const matchesSearch =
-                product.name.toLowerCase().includes(search);
+            const searchText = normalize([
+                product.name,
+                product.description,
+                product.category
+            ].join(" "));
 
-            return matchesCategory && matchesSearch;
+            return matchesCategory && searchText.includes(search);
         });
 
         if (sort === "low") {
-            list.sort((a, b) => a.price - b.price);
+            list.sort((a, b) => a.finalPrice - b.finalPrice);
         }
 
         if (sort === "high") {
-            list.sort((a, b) => b.price - a.price);
+            list.sort((a, b) => b.finalPrice - a.finalPrice);
         }
 
         if (sort === "name") {
-            list.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+            list.sort((a, b) =>
+                a.name.localeCompare(b.name, "pt-BR")
+            );
         }
 
-        $("productCount").textContent =
-            `${list.length} produto(s) encontrado(s)`;
+        if ($("productCount")) {
+            $("productCount").textContent =
+                `${list.length} produto(s) encontrado(s)`;
+        }
 
-        $("emptySearch").hidden = list.length > 0;
+        if ($("emptySearch")) {
+            $("emptySearch").hidden = list.length > 0;
+        }
 
-        $("catalogProducts").innerHTML = list.map(product => `
-            <article class="product-card">
-                <div class="product-image">
-                    <img src="${product.image}" alt="${product.name}" loading="lazy">
-                </div>
+        renderProductCards(container, list);
+    }
 
-                <div class="product-info">
-                    <small>${product.category.toUpperCase()}</small>
-                    <h3>${product.name}</h3>
-                    <div class="price">${money(product.price)}</div>
+    // ==========================================
+    // 12. BUSCA E FILTROS
+    // ==========================================
 
-                    <small class="installment">
-                        Consulte condições de pagamento
-                    </small>
+    function aplicarBuscaHome() {
+        const containers = [
+            $("featuredProducts"),
+            $("allProducts")
+        ];
 
-                    <button class="add-cart" data-add="${product.id}">
-                        ADICIONAR AO CARRINHO
-                    </button>
-                </div>
-            </article>
-        `).join("");
+        containers.forEach(container => {
+            if (!container) return;
 
-        document.querySelectorAll("[data-add]").forEach(button => {
-            button.addEventListener("click", () => {
-                addToCart(Number(button.dataset.add));
+            container.querySelectorAll(".product-card").forEach(card => {
+                const content = normalize(card.textContent);
+                card.hidden = !content.includes(search);
             });
         });
     }
 
-    document.querySelectorAll("[data-filter]").forEach(button => {
-        button.addEventListener("click", () => {
-            filter = button.dataset.filter;
-
-            document.querySelectorAll("[data-filter]").forEach(item => {
-                item.classList.toggle("active", item === button);
-            });
-
-            renderProducts();
-        });
-    });
-
-    $("searchInput").addEventListener("input", event => {
-        search = event.target.value.trim().toLowerCase();
-        renderProducts();
-    });
-
-    $("searchButton").addEventListener("click", () => {
-        $("searchInput").focus();
-    });
-
-    $("sortProducts").addEventListener("change", event => {
-        sort = event.target.value;
-        renderProducts();
-    });
-
-    function addToCart(id) {
-        const product = products.find(item => item.id === id);
-        if (!product) return;
-
-        const existing = cart.find(item => item.id === id);
-
-        if (existing) {
-            existing.quantity++;
+    function atualizarBusca() {
+        if (isHome) {
+            aplicarBuscaHome();
         } else {
-            cart.push({ ...product, quantity: 1 });
+            renderCatalogProducts();
         }
-
-        renderCart();
-        openCart();
     }
 
-    function renderCart() {
-        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    // ==========================================
+    // 13. CÁLCULO DO CARRINHO
+    // ==========================================
 
-        const total = cart.reduce(
-            (sum, item) => sum + item.price * item.quantity, 0
+    function calcularValoresCarrinho() {
+        const subtotal = cart.reduce(
+            (sum, item) => sum + item.price * item.quantity,
+            0
         );
 
-        $("cartCount").textContent = count;
-        $("cartTotal").textContent = money(total);
+        // Frete grátis a partir de R$ 30,00.
+        // Abaixo de R$ 30,00, o frete custa R$ 8,99.
+        const frete = subtotal === 0 || subtotal >= 30
+            ? 0
+            : 8.99;
 
-        $("cartItems").innerHTML = cart.length
+        const total = subtotal + frete;
+
+        return {
+            subtotal,
+            frete,
+            total
+        };
+    }
+
+    // ==========================================
+    // 14. ATUALIZAR EXIBIÇÃO DO CARRINHO
+    // ==========================================
+
+    function renderCart() {
+        const count = cart.reduce(
+            (sum, item) => sum + item.quantity,
+            0
+        );
+
+        const { subtotal, frete, total } =
+            calcularValoresCarrinho();
+
+        if ($("cartCount")) {
+            $("cartCount").textContent = count;
+        }
+
+        if ($("cartTotal")) {
+            $("cartTotal").innerHTML = `
+                <div class="cart-summary">
+
+                    <div class="cart-summary-line">
+                        <span>Subtotal</span>
+                        <strong>${money(subtotal)}</strong>
+                    </div>
+
+                    <div class="cart-summary-line">
+                        <span>Frete</span>
+                        <strong>
+                            ${frete === 0 ? "Grátis" : money(frete)}
+                        </strong>
+                    </div>
+
+                    <div class="cart-summary-line cart-grand-total">
+                        <span>Total</span>
+                        <strong>${money(total)}</strong>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        const cartItems = $("cartItems");
+
+        if (!cartItems) return;
+
+        cartItems.innerHTML = cart.length
             ? cart.map(item => `
                 <div class="cart-item">
+
                     <div>
-                        <strong>${item.name}</strong>
+                        <strong>${escapeHTML(item.name)}</strong>
+
                         <small>${money(item.price)} cada</small>
 
                         <div class="quantity">
-                            <button data-minus="${item.id}">−</button>
+                            <button
+                                type="button"
+                                data-minus="${escapeHTML(item.id)}"
+                            >−</button>
+
                             <span>${item.quantity}</span>
-                            <button data-plus="${item.id}">+</button>
+
+                            <button
+                                type="button"
+                                data-plus="${escapeHTML(item.id)}"
+                            >+</button>
                         </div>
                     </div>
 
                     <div class="cart-item-side">
-                        <strong>${money(item.price * item.quantity)}</strong>
-                        <button class="remove-item" data-remove="${item.id}">
+                        <strong>
+                            ${money(item.price * item.quantity)}
+                        </strong>
+
+                        <button
+                            type="button"
+                            class="remove-item"
+                            data-remove="${escapeHTML(item.id)}"
+                        >
                             Remover
                         </button>
                     </div>
+
                 </div>
             `).join("")
             : '<p class="cart-empty">Seu carrinho está vazio.</p>';
+    }
 
-        document.querySelectorAll("[data-plus]").forEach(button => {
-            button.onclick = () => changeQuantity(Number(button.dataset.plus), 1);
-        });
+    // ==========================================
+    // 15. ADICIONAR E REMOVER PRODUTOS
+    // ==========================================
 
-        document.querySelectorAll("[data-minus]").forEach(button => {
-            button.onclick = () => changeQuantity(Number(button.dataset.minus), -1);
-        });
+    function addToCart(id) {
+        const product = products.find(
+            item => String(item.id) === String(id)
+        );
 
-        document.querySelectorAll("[data-remove]").forEach(button => {
-            button.onclick = () => removeItem(Number(button.dataset.remove));
-        });
+        if (!product) {
+            console.error("Produto não encontrado:", id);
+            return;
+        }
+
+        const existing = cart.find(
+            item => String(item.id) === String(id)
+        );
+
+        if (existing) {
+            existing.quantity++;
+        } else {
+            cart.push({
+                ...product,
+                price: product.finalPrice,
+                quantity: 1
+            });
+        }
+
+        salvarCarrinho();
+        renderCart();
+        openCart();
     }
 
     function changeQuantity(id, amount) {
-        const item = cart.find(product => product.id === id);
+        const item = cart.find(
+            product => String(product.id) === String(id)
+        );
+
         if (!item) return;
 
         item.quantity += amount;
@@ -235,59 +695,322 @@
             return;
         }
 
+        salvarCarrinho();
         renderCart();
     }
 
     function removeItem(id) {
-        cart = cart.filter(item => item.id !== id);
+        cart = cart.filter(
+            item => String(item.id) !== String(id)
+        );
+
+        salvarCarrinho();
         renderCart();
     }
 
+    // ==========================================
+    // 16. ABRIR E FECHAR CARRINHO
+    // ==========================================
+
     function openCart() {
-        $("cartDrawer").classList.add("active");
-        $("cartOverlay").classList.add("active");
+        const drawer = $("cartDrawer");
+        const overlay = $("cartOverlay");
+
+        if (drawer) drawer.classList.add("active");
+        if (overlay) overlay.classList.add("active");
+
+        renderCart();
     }
 
     function closeCart() {
-        $("cartDrawer").classList.remove("active");
-        $("cartOverlay").classList.remove("active");
+        const drawer = $("cartDrawer");
+        const overlay = $("cartOverlay");
+
+        if (drawer) drawer.classList.remove("active");
+        if (overlay) overlay.classList.remove("active");
     }
 
-    $("cartButton").addEventListener("click", openCart);
-    $("closeCart").addEventListener("click", closeCart);
-    $("cartOverlay").addEventListener("click", closeCart);
+    // ==========================================
+    // 17. CONSULTA AUTOMÁTICA DE CEP - VIACEP
+    // ==========================================
 
-    $("checkoutButton").addEventListener("click", () => {
+    async function buscarEnderecoPorCep() {
+        const cepInput = $("deliveryCep");
+        const message = $("cepMessage");
+
+        if (!cepInput || !message) return;
+
+        const cep = cepInput.value.replace(/\D/g, "");
+
+        if (cep.length !== 8) {
+            message.textContent =
+                "Digite um CEP válido com 8 números.";
+            message.style.color = "#e32636";
+            return;
+        }
+
+        message.textContent = "Buscando endereço...";
+        message.style.color = "";
+
+        try {
+            const response = await fetch(
+                `https://viacep.com.br/ws/${cep}/json/`
+            );
+
+            if (!response.ok) {
+                throw new Error("Falha na consulta do CEP.");
+            }
+
+            const data = await response.json();
+
+            if (data.erro) {
+                throw new Error("CEP não encontrado.");
+            }
+
+            $("deliveryStreet").value = data.logradouro || "";
+            $("deliveryNeighborhood").value = data.bairro || "";
+            $("deliveryCity").value = data.localidade || "";
+            $("deliveryState").value = data.uf || "";
+
+            message.textContent =
+                "Endereço encontrado com sucesso!";
+            message.style.color = "#16a34a";
+
+        } catch (error) {
+            console.error("Erro ao buscar CEP:", error);
+
+            if ($("deliveryStreet")) $("deliveryStreet").value = "";
+            if ($("deliveryNeighborhood")) $("deliveryNeighborhood").value = "";
+            if ($("deliveryCity")) $("deliveryCity").value = "";
+            if ($("deliveryState")) $("deliveryState").value = "";
+
+            message.textContent =
+                error.message || "Não foi possível consultar o CEP.";
+
+            message.style.color = "#e32636";
+        }
+    }
+
+    // ==========================================
+    // 18. FINALIZAR PEDIDO PELO WHATSAPP
+    // ==========================================
+
+    function finalizarPedido() {
         if (!cart.length) {
             alert("Seu carrinho está vazio.");
             return;
         }
 
-        const phone = "5500000000000";
+        const cep = $("deliveryCep")?.value.trim() || "";
+        const rua = $("deliveryStreet")?.value.trim() || "";
+        const bairro = $("deliveryNeighborhood")?.value.trim() || "";
+        const cidade = $("deliveryCity")?.value.trim() || "";
+        const estado = $("deliveryState")?.value.trim() || "";
+        const numero = $("deliveryNumber")?.value.trim() || "";
+        const complemento = $("deliveryComplement")?.value.trim() || "";
 
-        const lines = cart.map(item =>
-            `${item.quantity}x ${item.name} - ${money(item.price * item.quantity)}`
-        );
+        if (
+            cep.replace(/\D/g, "").length !== 8 ||
+            !rua ||
+            !bairro ||
+            !cidade ||
+            !estado
+        ) {
+            alert(
+                "Informe um CEP válido e busque o endereço antes de continuar."
+            );
+            $("deliveryCep")?.focus();
+            return;
+        }
 
-        const total = cart.reduce(
-            (sum, item) => sum + item.price * item.quantity, 0
+        if (!numero) {
+            alert("Informe o número do endereço de entrega.");
+            $("deliveryNumber")?.focus();
+            return;
+        }
+
+        const phone = "5511969563141";
+
+        const { subtotal, frete, total } =
+            calcularValoresCarrinho();
+
+        const productLines = cart.map(item =>
+            `• ${item.quantity}x ${item.name} — ${money(item.price * item.quantity)}`
         );
 
         const message = [
-            "Olá! Quero fazer um pedido na Paraná Petshop:",
+            "🐾 *PARANÁ PETSHOP*",
+            "━━━━━━━━━━━━━━━━━━━━",
             "",
-            ...lines,
+            "🛍️ *NOVO PEDIDO*",
             "",
-            `Total: ${money(total)}`
-        ].join("\n");
+            "📦 *PRODUTOS DO PEDIDO*",
+            ...productLines,
+            "",
+            "━━━━━━━━━━━━━━━━━━━━",
+            "💰 *RESUMO DO PEDIDO*",
+            `Subtotal: ${money(subtotal)}`,
+            `🚚 Frete: ${frete === 0 ? "GRÁTIS 🎉" : money(frete)}`,
+            `💳 *TOTAL: ${money(total)}*`,
+            "━━━━━━━━━━━━━━━━━━━━",
+            "",
+            "📍 *DADOS DE ENTREGA*",
+            `📮 CEP: ${cep}`,
+            `🏠 Rua: ${rua}`,
+            `🔢 Número: ${numero}`,
+            `📌 Bairro: ${bairro}`,
+            `🌆 Cidade: ${cidade} - ${estado}`,
+            complemento ? `📝 Complemento: ${complemento}` : "",
+            "",
+            "🙏 Obrigado por escolher a Paraná Petshop!",
+            "Aguardo a confirmação do pedido. 😊"
+        ]
+            .filter(Boolean)
+            .join("\n");
 
-        window.open(
-            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-            "_blank"
-        );
+        const whatsappURL =
+            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+        window.open(whatsappURL, "_blank");
+    }
+
+    // ==========================================
+    // 19. EVENTOS GERAIS
+    // ==========================================
+
+    // Delegação: funciona mesmo com elementos carregados
+    // posteriormente pelos includes.
+
+    document.addEventListener("click", event => {
+
+        const addButton = event.target.closest("[data-add]");
+
+        if (addButton) {
+            addToCart(addButton.dataset.add);
+            return;
+        }
+
+        const plusButton = event.target.closest("[data-plus]");
+
+        if (plusButton) {
+            changeQuantity(plusButton.dataset.plus, 1);
+            return;
+        }
+
+        const minusButton = event.target.closest("[data-minus]");
+
+        if (minusButton) {
+            changeQuantity(minusButton.dataset.minus, -1);
+            return;
+        }
+
+        const removeButton = event.target.closest("[data-remove]");
+
+        if (removeButton) {
+            removeItem(removeButton.dataset.remove);
+            return;
+        }
+
+        const filterButton = event.target.closest("[data-filter]");
+
+        if (filterButton) {
+            filter = filterButton.dataset.filter;
+
+            document.querySelectorAll("[data-filter]").forEach(item => {
+                item.classList.toggle("active", item === filterButton);
+            });
+
+            renderCatalogProducts();
+            return;
+        }
+
+        if (event.target.closest("#cartButton")) {
+            event.preventDefault();
+            openCart();
+            return;
+        }
+
+        if (event.target.closest("#closeCart")) {
+            closeCart();
+            return;
+        }
+
+        if (event.target.closest("#cartOverlay")) {
+            closeCart();
+            return;
+        }
+
+        if (event.target.closest("#searchCepButton")) {
+            event.preventDefault();
+            buscarEnderecoPorCep();
+            return;
+        }
+
+        if (event.target.closest("#searchButton")) {
+            event.preventDefault();
+            $("searchInput")?.focus();
+            atualizarBusca();
+            return;
+        }
+
+        if (event.target.closest("#checkoutButton")) {
+            event.preventDefault();
+            finalizarPedido();
+        }
     });
 
-    renderProducts();
+    // Busca e formatação de CEP.
+    document.addEventListener("input", event => {
+
+        if (event.target.matches("#searchInput")) {
+            search = normalize(event.target.value);
+            atualizarBusca();
+            return;
+        }
+
+        if (event.target.matches("#deliveryCep")) {
+            let cep = event.target.value
+                .replace(/\D/g, "")
+                .slice(0, 8);
+
+            if (cep.length > 5) {
+                cep = cep.replace(
+                    /^(\d{5})(\d{1,3})$/,
+                    "$1-$2"
+                );
+            }
+
+            event.target.value = cep;
+        }
+    });
+
+    // Ordenação do catálogo.
+    document.addEventListener("change", event => {
+        if (event.target.matches("#sortProducts")) {
+            sort = event.target.value;
+            renderCatalogProducts();
+        }
+    });
+
+    // Atualiza o carrinho depois que os includes forem carregados.
+    document.addEventListener("includesLoaded", () => {
+        renderCart();
+    });
+
+    // ==========================================
+    // 20. INICIALIZAÇÃO
+    // ==========================================
+
     renderCart();
+
+    if (isHome) {
+        console.log("Paraná Petshop: iniciando página inicial.");
+        loadHomeProducts();
+    } else {
+        console.log(
+            `Paraná Petshop: iniciando catálogo ${catalogSlug}.`
+        );
+        loadCatalogProducts();
+    }
 
 })();

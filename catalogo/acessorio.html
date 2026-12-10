@@ -1,245 +1,214 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acessórios para Pets | Paraná Petshop</title>
-  <link rel="stylesheet" href="../style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    .catalog-hero {
-      background: linear-gradient(120deg, #fff0e5, #f8f5ed);
-      padding: 55px 20px;
-      text-align: center;
-      border-radius: 14px;
-      margin: 25px auto;
-    }
+    <meta name="description" content="Encontre camas, coleiras, guias, comedouros, bebedouros e acessórios para pets na Paraná Petshop.">
 
-    .catalog-hero h1 {
-      color: #176534;
-      font-size: 36px;
-      margin-bottom: 10px;
-    }
+    <meta name="theme-color" content="#080808">
 
-    .catalog-hero p {
-      color: #555;
-      font-size: 16px;
-    }
+    <title>Acessórios | Paraná Petshop</title>
 
-    .catalog-tools {
-      margin: 30px 0;
-    }
+    <link rel="stylesheet" href="../style.css">
 
-    .catalog-filters {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-
-    .filter-btn {
-      border: 1px solid #ddd;
-      background: #fff;
-      padding: 10px 17px;
-      border-radius: 25px;
-      cursor: pointer;
-      font-weight: 700;
-      color: #444;
-    }
-
-    .filter-btn.active,
-    .filter-btn:hover {
-      background: #238344;
-      color: #fff;
-      border-color: #238344;
-    }
-
-    .catalog-sort {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    .catalog-sort select {
-      padding: 10px 14px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      background: #fff;
-    }
-
-    .catalog-count {
-      color: #666;
-      font-size: 14px;
-    }
-
-    .catalog-products {
-      margin-bottom: 50px;
-    }
-
-    @media (max-width: 600px) {
-      .catalog-hero {
-        padding: 35px 15px;
-      }
-
-      .catalog-hero h1 {
-        font-size: 28px;
-      }
-
-      .catalog-filters {
-        gap: 8px;
-      }
-
-      .filter-btn {
-        padding: 8px 12px;
-        font-size: 13px;
-      }
-    }
-  </style>
+    <script src="../includes/includes.js" defer></script>
 </head>
 
 <body data-catalog="Acessórios">
 
-  <header class="header">
-    <div class="topbar">
-      <div class="container">
-        <span>🐾 Tudo para o seu pet em um só lugar!</span>
-      </div>
-    </div>
+    <!-- CABEÇALHO -->
+    <div id="header-placeholder"></div>
 
-    <div class="container main-header">
-      <a href="../index.html" class="logo">
-        <span>🐾</span>
-        <strong>PARANÁ PETSHOP</strong>
-      </a>
+    <main>
 
-      <div class="search-box">
-        <input type="text" id="productSearch" placeholder="Encontre o acessório ideal para seu pet">
-        <button type="button" aria-label="Buscar">🔍</button>
-      </div>
+        <!-- BANNER -->
+        <section class="container catalog-hero">
+            <div>
+                <span class="hero-tag">PARANÁ PETSHOP</span>
 
-      <div class="header-actions">
-        <button class="cart-button" id="openCart" type="button">
-          🛒 Carrinho
-          <span id="cartCount">0</span>
-        </button>
-      </div>
-    </div>
+                <h1>🦴 Acessórios para Pets</h1>
 
-    <nav class="category-nav">
-      <div class="container nav-content">
-        <a href="../index.html">Início</a>
-        <a href="cachorro.html">🐶 Cachorros</a>
-        <a href="gato.html">🐱 Gatos</a>
-        <a href="ave.html">🦜 Aves</a>
-        <a href="peixe.html">🐠 Peixes</a>
-        <a href="acessorio.html">🦴 Acessórios</a>
-        <a href="../index.html#ofertas" class="nav-offer">🔥 Ofertas</a>
-      </div>
-    </nav>
-  </header>
+                <p>
+                    Conforto, diversão e praticidade para todos os seus companheiros.
+                </p>
+            </div>
+        </section>
 
-  <main class="container">
+        <!-- CATÁLOGO -->
+        <section class="container catalog-products">
 
-    <section class="catalog-hero">
-      <h1>🦴 Acessórios para Pets</h1>
-      <p>Conforto, diversão e praticidade para todos os seus companheiros!</p>
-    </section>
+            <div class="section-title">
+                <div>
+                    <span class="eyebrow">NOSSO CATÁLOGO</span>
 
-    <section class="catalog-tools">
+                    <h2>Acessórios para pets</h2>
 
-      <div class="catalog-filters">
-        <button class="filter-btn active" data-filter="Todos">Todos</button>
-        <button class="filter-btn" data-filter="Camas">Camas</button>
-        <button class="filter-btn" data-filter="Coleiras">Coleiras</button>
-        <button class="filter-btn" data-filter="Guias">Guias</button>
-        <button class="filter-btn" data-filter="Comedouros">Comedouros</button>
-        <button class="filter-btn" data-filter="Bebedouros">Bebedouros</button>
-        <button class="filter-btn" data-filter="Brinquedos">Brinquedos</button>
-        <button class="filter-btn" data-filter="Transporte">Transporte</button>
-        <button class="filter-btn" data-filter="Outros">Outros</button>
-      </div>
+                    <p>
+                        Encontre produtos para o dia a dia do seu pet.
+                    </p>
+                </div>
+            </div>
 
-      <div class="catalog-sort">
-        <span class="catalog-count" id="catalogCount">
-          Carregando produtos...
-        </span>
+            <!-- FILTROS -->
+            <div class="catalog-tools">
 
-        <select id="catalogSort">
-          <option value="default">Ordenar por</option>
-          <option value="low">Menor preço</option>
-          <option value="high">Maior preço</option>
-          <option value="name">Nome</option>
-        </select>
-      </div>
+                <div class="catalog-filters">
 
-    </section>
+                    <button class="filter-btn active" data-filter="todos">
+                        Todos
+                    </button>
 
-    <section class="catalog-products">
-      <div class="products-grid" id="catalogProducts">
-        <!-- Produtos carregados pelo app.js -->
-      </div>
-    </section>
+                    <button class="filter-btn" data-filter="Camas">
+                        Camas
+                    </button>
 
-  </main>
+                    <button class="filter-btn" data-filter="Coleiras">
+                        Coleiras
+                    </button>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
+                    <button class="filter-btn" data-filter="Guias">
+                        Guias
+                    </button>
 
-        <div>
-          <h3>🐾 PARANÁ PETSHOP</h3>
-          <p>Tudo para o bem-estar do seu melhor amigo.</p>
+                    <button class="filter-btn" data-filter="Comedouros">
+                        Comedouros
+                    </button>
+
+                    <button class="filter-btn" data-filter="Bebedouros">
+                        Bebedouros
+                    </button>
+
+                    <button class="filter-btn" data-filter="Brinquedos">
+                        Brinquedos
+                    </button>
+
+                    <button class="filter-btn" data-filter="Transporte">
+                        Transporte
+                    </button>
+
+                    <button class="filter-btn" data-filter="Outros">
+                        Outros
+                    </button>
+
+                </div>
+
+                <!-- ORDENAÇÃO -->
+                <select class="catalog-sort" id="sortProducts">
+                    <option value="default">Ordenar por: Relevância</option>
+                    <option value="low">Menor preço</option>
+                    <option value="high">Maior preço</option>
+                    <option value="name">Nome A-Z</option>
+                </select>
+
+            </div>
+
+            <!-- CONTAGEM -->
+            <p class="catalog-count" id="productCount">
+                Carregando produtos...
+            </p>
+
+            <!-- PRODUTOS DO SUPABASE -->
+            <div class="products-grid" id="catalogProducts">
+            </div>
+
+            <!-- CATÁLOGO VAZIO -->
+            <p class="empty-search" id="emptySearch" hidden>
+                Nenhum produto encontrado.
+            </p>
+
+        </section>
+
+        <!-- CONTATO -->
+        <section class="newsletter">
+
+            <div class="container newsletter-content">
+
+                <div>
+                    <span>🐾</span>
+
+                    <h2>Precisou? A Paraná Petshop ajuda!</h2>
+
+                    <p>
+                        Fale com nossa equipe e encontre o produto ideal.
+                    </p>
+                </div>
+
+                <a
+                    href="https://wa.me/5511969563141"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-white"
+                >
+                    FALAR PELO WHATSAPP
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <div id="footer-placeholder"></div>
+
+    <!-- CARRINHO -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <aside class="cart-drawer" id="cartDrawer">
+
+        <div class="cart-header">
+            <h2>🛒 Meu carrinho</h2>
+
+            <button id="closeCart" aria-label="Fechar carrinho">
+                ✕
+            </button>
         </div>
 
-        <div>
-          <h4>Institucional</h4>
-          <a href="../index.html">Página inicial</a>
+        <div class="cart-items" id="cartItems">
+            <p class="cart-empty">
+                Seu carrinho está vazio.
+            </p>
         </div>
 
-        <div>
-          <h4>Categorias</h4>
-          <a href="cachorro.html">Cachorros</a>
-          <a href="gato.html">Gatos</a>
-          <a href="ave.html">Aves</a>
-          <a href="peixe.html">Peixes</a>
-          <a href="acessorio.html">Acessórios</a>
+        <div class="cart-footer">
+
+            <div class="cart-total">
+                <strong>Total:</strong>
+
+                <strong id="cartTotal">
+                    R$ 0,00
+                </strong>
+            </div>
+
+            <button
+                class="btn btn-orange checkout-button"
+                id="checkoutButton"
+            >
+                FINALIZAR PEDIDO
+            </button>
+
         </div>
 
-      </div>
+    </aside>
 
-      <div class="footer-bottom">
-        <p>© 2026 Paraná Petshop. Todos os direitos reservados.</p>
-      </div>
-    </div>
-  </footer>
+    <!-- WHATSAPP FLUTUANTE -->
+    <a
+        href="https://wa.me/5511969563141"
+        class="whatsapp-float"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Falar com a Paraná Petshop pelo WhatsApp"
+    >
+        ✆
+    </a>
 
-  <div class="cart-overlay" id="cartOverlay"></div>
-
-  <aside class="cart-drawer" id="cartDrawer">
-    <div class="cart-header">
-      <h3>Meu carrinho</h3>
-      <button id="closeCart" type="button">✕</button>
-    </div>
-
-    <div class="cart-items" id="cartItems"></div>
-
-    <div class="cart-footer">
-      <div class="cart-total">
-        <strong>Total:</strong>
-        <strong id="cartTotal">R$ 0,00</strong>
-      </div>
-
-      <button id="checkoutButton" class="checkout-button" type="button">
-        Finalizar pedido
-      </button>
-    </div>
-  </aside>
-
-  <script src="../config.js"></script>
-  <script src="../app.js"></script>
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../config.js"></script>
+    <script src="../app.js"></script>
 
 </body>
 </html>
