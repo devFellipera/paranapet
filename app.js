@@ -9,12 +9,12 @@
     const config = window.PARANA_CONFIG;
 
     if (!config?.supabaseUrl || !config?.supabaseKey) {
-        console.error("Paraná Petshop: configuração do Supabase não encontrada.");
+        console.error("Para'Ná Petshop: configuração do Supabase não encontrada.");
         return;
     }
 
     if (!window.supabase) {
-        console.error("Paraná Petshop: biblioteca Supabase não carregada.");
+        console.error("Para'Ná Petshop: biblioteca Supabase não carregada.");
         return;
     }
 
@@ -36,6 +36,7 @@
     }
 
     const catalogElement = document.body?.dataset?.catalog || "";
+
     const isHome =
         document.body?.dataset?.page === "home" || !catalogElement;
 
@@ -56,7 +57,7 @@
 
     if (!isHome && !catalogSlug) {
         console.error(
-            "Paraná Petshop: catálogo inválido. Verifique o data-catalog do HTML.",
+            "Para'Ná Petshop: catálogo inválido. Verifique o data-catalog do HTML.",
             catalogElement
         );
         return;
@@ -125,8 +126,10 @@
         }
     }
 
+    // Carrinho inicializado no escopo principal.
     let cart = carregarCarrinhoSalvo();
 
+    // Salvar alterações do carrinho.
     function salvarCarrinho() {
         try {
             localStorage.setItem(
@@ -137,6 +140,16 @@
             console.error("Erro ao salvar carrinho:", error);
         }
     }
+
+    // ==========================================
+    // 4.1. ESTADO DOS CUPONS
+    // ==========================================
+
+    let appliedCoupon = null;
+    let couponInputValue = "";
+    let couponMessage = "";
+    let couponMessageType = "";
+    let validatingCoupon = false;
 
     // ==========================================
     // 5. CONVERTER PRODUTOS
@@ -210,7 +223,7 @@
 
         if (!featuredContainer && !allContainer) {
             console.error(
-                "Paraná Petshop: elementos featuredProducts e allProducts não encontrados."
+                "Para'Ná Petshop: elementos featuredProducts e allProducts não encontrados."
             );
             return;
         }
@@ -237,7 +250,7 @@
             renderProductCards(featuredContainer, featuredProducts);
             renderProductCards(allContainer, homeProducts);
 
-            console.log("Paraná Petshop: página inicial carregada.", {
+            console.log("Para'Ná Petshop: página inicial carregada.", {
                 total: products.length,
                 ofertas: featuredProducts.length,
                 produtosNaVitrine: homeProducts.length
@@ -276,7 +289,7 @@
 
         if (!container) {
             console.error(
-                "Paraná Petshop: elemento catalogProducts não encontrado."
+                "Para'Ná Petshop: elemento catalogProducts não encontrado."
             );
             return;
         }
@@ -332,7 +345,7 @@
             renderCatalogProducts();
 
             console.log(
-                `Paraná Petshop: ${products.length} produto(s) carregado(s) no catálogo ${catalogSlug}.`
+                `Para'Ná Petshop: ${products.length} produto(s) carregado(s) no catálogo ${catalogSlug}.`
             );
 
         } catch (error) {
@@ -359,25 +372,56 @@
     // ==========================================
 
     function renderFilters() {
-        document.querySelectorAll("[data-filter]").forEach(button => {
-            const value = button.dataset.filter;
+        const existingButtons = [
+            ...document.querySelectorAll("[data-filter]")
+        ];
 
-            if (normalize(value) === "todos") {
-                button.hidden = false;
-                button.classList.toggle("active", filter === "todos");
-                return;
-            }
+        const container = existingButtons[0]?.parentElement;
 
-            const exists = products.some(product =>
-                normalize(product.category) === normalize(value)
-            );
+        if (!container) {
+            console.error("Container dos filtros não encontrado.");
+            return;
+        }
 
-            button.hidden = !exists;
+        const originalButton = existingButtons.find(
+            button => normalize(button.dataset.filter) === "todos"
+        );
+
+        const buttonClass = originalButton?.className || "";
+
+        existingButtons.forEach(button => button.remove());
+
+        const categories = [
+            ...new Set(
+                products
+                    .map(product => String(product.category || "").trim())
+                    .filter(category =>
+                        category &&
+                        normalize(category) !== "geral"
+                    )
+            )
+        ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+        function createFilterButton(label, value) {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = buttonClass;
+            button.dataset.filter = value;
+            button.textContent = label;
 
             button.classList.toggle(
                 "active",
                 normalize(filter) === normalize(value)
             );
+
+            container.appendChild(button);
+        }
+
+        createFilterButton("Todos", "todos");
+
+        categories.forEach(category => {
+            createFilterButton(category, category);
         });
     }
 
@@ -535,7 +579,7 @@
     }
 
     // ==========================================
-    // 13. CÁLCULO DO CARRINHO
+    // 13. CÁLCULO DO CARRINHO E CUPONS
     // ==========================================
 
     function calcularValoresCarrinho() {
@@ -545,18 +589,133 @@
         );
 
         // Frete grátis a partir de R$ 30,00.
-        // Abaixo de R$ 30,00, o frete custa R$ 8,99.
+        // Abaixo de R$ 30,00, frete de R$ 2,99.
         const frete = subtotal === 0 || subtotal >= 30
             ? 0
             : 2.99;
 
-        const total = subtotal + frete;
+        const desconto = appliedCoupon
+            ? Math.min(Number(appliedCoupon.discount || 0), subtotal)
+            : 0;
+
+        const total = Math.max(0, subtotal - desconto) + frete;
 
         return {
             subtotal,
+            desconto,
             frete,
             total
         };
+    }
+
+    // ==========================================
+    // 13.1. VALIDAR CUPOM NO SUPABASE
+    // ==========================================
+
+    async function aplicarCupom() {
+        const input = $("couponCode");
+
+        if (validatingCoupon) return;
+
+        const code = (input?.value || couponInputValue)
+            .trim()
+            .toUpperCase();
+
+        if (!code) {
+            couponMessage = "Digite um código de cupom.";
+            couponMessageType = "error";
+            renderCart();
+            return;
+        }
+
+        if (!cart.length) {
+            couponMessage = "Adicione produtos ao carrinho primeiro.";
+            couponMessageType = "error";
+            renderCart();
+            return;
+        }
+
+        const subtotal = cart.reduce(
+            (sum, item) => sum + item.price * item.quantity,
+            0
+        );
+
+        validatingCoupon = true;
+        couponInputValue = code;
+        couponMessage = "Validando cupom...";
+        couponMessageType = "info";
+
+        renderCart();
+
+        try {
+            const { data, error } = await supabaseClient.rpc(
+                "validate_coupon",
+                {
+                    p_code: code,
+                    p_subtotal: subtotal
+                }
+            );
+
+            if (error) throw error;
+
+            if (!data || !data.valid) {
+                appliedCoupon = null;
+
+                couponMessage =
+                    data?.message || "Não foi possível validar o cupom.";
+
+                couponMessageType = "error";
+                return;
+            }
+
+            appliedCoupon = {
+                code: data.code,
+                description: data.description,
+                discount: Number(data.discount || 0)
+            };
+
+            couponMessage =
+                data.message || "Cupom aplicado com sucesso!";
+
+            couponMessageType = "success";
+
+        } catch (error) {
+            console.error("Erro ao validar cupom:", error);
+
+            appliedCoupon = null;
+            couponMessage = "Erro ao validar cupom. Tente novamente.";
+            couponMessageType = "error";
+
+        } finally {
+            validatingCoupon = false;
+            renderCart();
+        }
+    }
+
+    // ==========================================
+    // 13.2. REMOVER CUPOM
+    // ==========================================
+
+    function removerCupom() {
+        appliedCoupon = null;
+        couponInputValue = "";
+        couponMessage = "Cupom removido.";
+        couponMessageType = "info";
+
+        renderCart();
+    }
+
+    // ==========================================
+    // 13.3. INVALIDAR CUPOM QUANDO O CARRINHO MUDA
+    // ==========================================
+
+    function invalidarCupomPorAlteracaoCarrinho() {
+        if (!appliedCoupon) return;
+
+        appliedCoupon = null;
+        couponInputValue = "";
+        couponMessage = "Carrinho alterado. Aplique o cupom novamente.";
+        couponMessageType = "info";
     }
 
     // ==========================================
@@ -569,21 +728,39 @@
             0
         );
 
-        const { subtotal, frete, total } =
-            calcularValoresCarrinho();
+        const {
+            subtotal,
+            desconto,
+            frete,
+            total
+        } = calcularValoresCarrinho();
 
         if ($("cartCount")) {
             $("cartCount").textContent = count;
         }
 
-        if ($("cartTotal")) {
-            $("cartTotal").innerHTML = `
+        const cartTotal = $("cartTotal");
+
+        if (cartTotal) {
+            cartTotal.innerHTML = `
                 <div class="cart-summary">
 
                     <div class="cart-summary-line">
                         <span>Subtotal</span>
                         <strong>${money(subtotal)}</strong>
                     </div>
+
+                    ${appliedCoupon ? `
+                        <div class="cart-summary-line">
+                            <span>
+                                🏷️ Cupom ${escapeHTML(appliedCoupon.code)}
+                            </span>
+
+                            <strong style="color:#16a34a">
+                                - ${money(desconto)}
+                            </strong>
+                        </div>
+                    ` : ""}
 
                     <div class="cart-summary-line">
                         <span>Frete</span>
@@ -595,6 +772,63 @@
                     <div class="cart-summary-line cart-grand-total">
                         <span>Total</span>
                         <strong>${money(total)}</strong>
+                    </div>
+
+                    <div class="coupon-area">
+
+                        <label for="couponCode">
+                            🏷️ Tem um cupom de desconto?
+                        </label>
+
+                        <div class="coupon-controls">
+
+                            <input
+                                type="text"
+                                id="couponCode"
+                                placeholder="Digite seu cupom"
+                                value="${escapeHTML(couponInputValue)}"
+                                ${validatingCoupon ? "disabled" : ""}
+                                style="text-transform:uppercase"
+                            >
+
+                            ${appliedCoupon ? `
+                                <button
+                                    type="button"
+                                    id="removeCouponButton"
+                                >
+                                    Remover
+                                </button>
+                            ` : `
+                                <button
+                                    type="button"
+                                    id="applyCouponButton"
+                                    ${validatingCoupon ? "disabled" : ""}
+                                >
+                                    ${validatingCoupon ? "Validando..." : "Aplicar"}
+                                </button>
+                            `}
+
+                        </div>
+
+                        ${couponMessage ? `
+                            <p
+                                class="coupon-message"
+                                style="
+                                    color:${
+                                        couponMessageType === "success"
+                                            ? "#16a34a"
+                                            : couponMessageType === "error"
+                                                ? "#e32636"
+                                                : "#888"
+                                    };
+                                    margin-top:8px;
+                                    font-size:13px;
+                                "
+                            >
+                                ${escapeHTML(couponMessage)}
+                            </p>
+                        ` : ""}
+
                     </div>
 
                 </div>
@@ -676,6 +910,8 @@
             });
         }
 
+        invalidarCupomPorAlteracaoCarrinho();
+
         salvarCarrinho();
         renderCart();
         openCart();
@@ -695,6 +931,8 @@
             return;
         }
 
+        invalidarCupomPorAlteracaoCarrinho();
+
         salvarCarrinho();
         renderCart();
     }
@@ -703,6 +941,8 @@
         cart = cart.filter(
             item => String(item.id) !== String(id)
         );
+
+        invalidarCupomPorAlteracaoCarrinho();
 
         salvarCarrinho();
         renderCart();
@@ -791,11 +1031,14 @@
         }
     }
 
+
+
     // ==========================================
     // 18. FINALIZAR PEDIDO PELO WHATSAPP
+    // COM REGISTRO NO SUPABASE
     // ==========================================
 
-    function finalizarPedido() {
+    async function finalizarPedido() {
         if (!cart.length) {
             alert("Seu carrinho está vazio.");
             return;
@@ -829,57 +1072,230 @@
             return;
         }
 
-        const phone = "5511969563141";
+        const checkoutButton = $("checkoutButton");
 
-        const { subtotal, frete, total } =
-            calcularValoresCarrinho();
+        if (checkoutButton?.disabled) return;
 
-        const productLines = cart.map(item =>
-            `• ${item.quantity}x ${item.name} — ${money(item.price * item.quantity)}`
-        );
+        if (checkoutButton) {
+            checkoutButton.disabled = true;
+            checkoutButton.textContent = "REGISTRANDO PEDIDO...";
+        }
 
-        const message = [
-            "🐾 *PARANÁ PETSHOP*",
-            "━━━━━━━━━━━━━━━━━━━━",
-            "",
-            "🛍️ *NOVO PEDIDO*",
-            "",
-            "📦 *PRODUTOS DO PEDIDO*",
-            ...productLines,
-            "",
-            "━━━━━━━━━━━━━━━━━━━━",
-            "💰 *RESUMO DO PEDIDO*",
-            `Subtotal: ${money(subtotal)}`,
-            `🚚 Frete: ${frete === 0 ? "GRÁTIS 🎉" : money(frete)}`,
-            `💳 *TOTAL: ${money(total)}*`,
-            "━━━━━━━━━━━━━━━━━━━━",
-            "",
-            "📍 *DADOS DE ENTREGA*",
-            `📮 CEP: ${cep}`,
-            `🏠 Rua: ${rua}`,
-            `🔢 Número: ${numero}`,
-            `📌 Bairro: ${bairro}`,
-            `🌆 Cidade: ${cidade} - ${estado}`,
-            complemento ? `📝 Complemento: ${complemento}` : "",
-            "",
-            "🙏 Obrigado por escolher a Paraná Petshop!",
-            "Aguardo a confirmação do pedido. 😊"
-        ]
-            .filter(Boolean)
-            .join("\n");
+        // Abre uma janela para evitar bloqueio do WhatsApp
+        const whatsappWindow = window.open("about:blank", "_blank");
 
-        const whatsappURL =
-            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+        try {
+            const phone = "5511969563141";
 
-        window.open(whatsappURL, "_blank");
+            const {
+                subtotal,
+                desconto,
+                frete,
+                total
+            } = calcularValoresCarrinho();
+
+            // Dados do cliente
+            const customerData = {
+                cep,
+                street: rua,
+                number: numero,
+                neighborhood: bairro,
+                city: cidade,
+                state: estado,
+                complement: complemento
+            };
+
+            // Produtos do pedido
+            const orderItems = cart.map(item => ({
+                product_id: String(item.id),
+                name: String(item.name),
+                price: Number(item.price),
+                quantity: Number(item.quantity),
+                total: Number(item.price * item.quantity)
+            }));
+
+            // =====================================
+            // REGISTRAR PEDIDO NO SUPABASE
+            // =====================================
+
+            const { data, error } = await supabaseClient.rpc(
+                "create_delivery_order",
+                {
+                    p_order: {
+                        customer_data: customerData,
+                        items: orderItems,
+                        subtotal,
+                        discount: desconto,
+                        shipping: frete,
+                        total,
+                        coupon_code: appliedCoupon?.code || null
+                    }
+                }
+            );
+
+            if (error) throw error;
+
+            if (
+                !data?.success ||
+                !data?.order_number ||
+                !data?.created_at
+            ) {
+                throw new Error(
+                    "O Supabase não retornou os dados de identificação do pedido."
+                );
+            }
+
+            // =====================================
+            // IDENTIFICAÇÃO DO PEDIDO
+            // =====================================
+
+            const orderNumber = data.order_number;
+
+            const orderDate = new Date(data.created_at)
+                .toLocaleString("pt-BR", {
+                    timeZone: "America/Sao_Paulo",
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+
+            // =====================================
+            // EMOJIS POR CÓDIGO UNICODE
+            // Evita problemas de codificação
+            // =====================================
+
+            const emoji = {
+                paw: String.fromCodePoint(0x1F43E),
+                bag: String.fromCodePoint(0x1F6CD),
+                tag: String.fromCodePoint(0x1F3F7),
+                calendar: String.fromCodePoint(0x1F4C5),
+                package: String.fromCodePoint(0x1F4E6),
+                money: String.fromCodePoint(0x1F4B0),
+                gift: String.fromCodePoint(0x1F381),
+                truck: String.fromCodePoint(0x1F69A),
+                card: String.fromCodePoint(0x1F4B3),
+                pin: String.fromCodePoint(0x1F4CD),
+                mail: String.fromCodePoint(0x1F4EE),
+                house: String.fromCodePoint(0x1F3E0),
+                number: String.fromCodePoint(0x1F522),
+                city: String.fromCodePoint(0x1F306),
+                note: String.fromCodePoint(0x1F4DD),
+                prayer: String.fromCodePoint(0x1F64F),
+                smile: String.fromCodePoint(0x1F60A),
+                party: String.fromCodePoint(0x1F389),
+                heart: String.fromCodePoint(0x1F49A)
+            };
+
+            // =====================================
+            // PRODUTOS
+            // =====================================
+
+            const productLines = orderItems.map(item =>
+                `${emoji.paw} ${item.quantity}x ${item.name} — ${money(item.total)}`
+            );
+
+            // =====================================
+            // MENSAGEM DO WHATSAPP
+            // =====================================
+
+            const message = [
+                `${emoji.paw} *PARA'NÁ PETSHOP*`,
+                "━━━━━━━━━━━━━━━━━━━━",
+                "",
+                `${emoji.bag} *NOVO PEDIDO*`,
+                `${emoji.tag} *PEDIDO: #${orderNumber}*`,
+                `${emoji.calendar} Data: ${orderDate}`,
+                "",
+                `${emoji.package} *PRODUTOS DO PEDIDO*`,
+                ...productLines,
+                "",
+                "━━━━━━━━━━━━━━━━━━━━",
+                `${emoji.pin} *DADOS DE ENTREGA*`,
+                `${emoji.mail} CEP: ${cep}`,
+                `${emoji.house} Rua: ${rua}`,
+                `${emoji.number} Número: ${numero}`,
+                `${emoji.pin} Bairro: ${bairro}`,
+                `${emoji.city} Cidade: ${cidade} - ${estado}`,
+                complemento
+                    ? `${emoji.note} Complemento: ${complemento}`
+                    : "",
+                "",
+                "━━━━━━━━━━━━━━━━━━━━",
+                `${emoji.money} *RESUMO DO PEDIDO*`,
+                `Subtotal: ${money(subtotal)}`,
+                appliedCoupon
+                    ? `${emoji.tag} Cupom: ${appliedCoupon.code}`
+                    : "",
+                appliedCoupon
+                    ? `${emoji.gift} Desconto: -${money(desconto)}`
+                    : "",
+                `${emoji.truck} Frete: ${
+                    frete === 0
+                        ? `GRÁTIS ${emoji.party}`
+                        : money(frete)
+                }`,
+                `${emoji.card} *TOTAL: ${money(total)}*`,
+                "━━━━━━━━━━━━━━━━━━━━",
+                "",
+                `${emoji.prayer} Obrigado por escolher a Para'Ná Petshop!`,
+                `${emoji.heart} Aguarde a confirmação do seu pedido. ${emoji.smile}`
+            ]
+                .filter(Boolean)
+                .join("\n");
+            console.log("CODIFICAÇÃO:", document.characterSet);
+            console.log("MENSAGEM ORIGINAL:", message);
+            console.log("TEM CARACTERE CORROMPIDO:", message.includes("�"));
+            console.log("MENSAGEM CODIFICADA:", encodeURIComponent(message));
+
+            // =====================================
+            // ABRIR WHATSAPP
+            // =====================================
+
+            const whatsappURL =
+                `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+            if (whatsappWindow && !whatsappWindow.closed) {
+                whatsappWindow.location.href = whatsappURL;
+            } else {
+                window.location.href = whatsappURL;
+            }
+
+            console.log("Pedido registrado com sucesso:", {
+                numero: orderNumber,
+                data: orderDate,
+                id: data.order_id
+            });
+
+        } catch (error) {
+            console.error("Erro ao registrar pedido:", error);
+
+            if (whatsappWindow && !whatsappWindow.closed) {
+                whatsappWindow.close();
+            }
+
+            alert(
+                "Não foi possível registrar seu pedido no sistema. " +
+                "Tente novamente. Nenhuma mensagem foi enviada."
+            );
+
+        } finally {
+            if (checkoutButton) {
+                checkoutButton.disabled = false;
+                checkoutButton.textContent = "FINALIZAR PEDIDO";
+            }
+        }
     }
+
+
 
     // ==========================================
     // 19. EVENTOS GERAIS
     // ==========================================
 
-    // Delegação: funciona mesmo com elementos carregados
-    // posteriormente pelos includes.
+    // Delegação de eventos para elementos
+    // carregados posteriormente pelos includes.
 
     document.addEventListener("click", event => {
 
@@ -953,14 +1369,36 @@
             return;
         }
 
+        // Aplicar cupom.
+        if (event.target.closest("#applyCouponButton")) {
+            event.preventDefault();
+            aplicarCupom();
+            return;
+        }
+
+        // Remover cupom.
+        if (event.target.closest("#removeCouponButton")) {
+            event.preventDefault();
+            removerCupom();
+            return;
+        }
+
         if (event.target.closest("#checkoutButton")) {
             event.preventDefault();
             finalizarPedido();
         }
     });
 
-    // Busca e formatação de CEP.
+    // ==========================================
+    // 19.1. EVENTOS DE DIGITAÇÃO
+    // ==========================================
+
     document.addEventListener("input", event => {
+
+        if (event.target.matches("#couponCode")) {
+            couponInputValue = event.target.value.toUpperCase();
+            return;
+        }
 
         if (event.target.matches("#searchInput")) {
             search = normalize(event.target.value);
@@ -984,7 +1422,10 @@
         }
     });
 
-    // Ordenação do catálogo.
+    // ==========================================
+    // 19.2. ORDENAÇÃO DO CATÁLOGO
+    // ==========================================
+
     document.addEventListener("change", event => {
         if (event.target.matches("#sortProducts")) {
             sort = event.target.value;
@@ -992,7 +1433,10 @@
         }
     });
 
-    // Atualiza o carrinho depois que os includes forem carregados.
+    // ==========================================
+    // 19.3. EVENTO DOS INCLUDES
+    // ==========================================
+
     document.addEventListener("includesLoaded", () => {
         renderCart();
     });
@@ -1004,11 +1448,11 @@
     renderCart();
 
     if (isHome) {
-        console.log("Paraná Petshop: iniciando página inicial.");
+        console.log("Para'Ná Petshop: iniciando página inicial.");
         loadHomeProducts();
     } else {
         console.log(
-            `Paraná Petshop: iniciando catálogo ${catalogSlug}.`
+            `Para'Ná Petshop: iniciando catálogo ${catalogSlug}.`
         );
         loadCatalogProducts();
     }

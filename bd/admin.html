@@ -15,12 +15,14 @@
     <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
 
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Estilos -->
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="admin.css">
+    <link rel="icon" type="image/jpg" href="../img/logo.jpg">
 </head>
 
 <body class="admin-body">
@@ -191,12 +193,13 @@
                             <span>Pedidos recebidos</span>
                             <strong id="totalOrders">—</strong>
                         </article>
-
-                        <article class="dashboard-card">
-                            <span>Filiais cadastradas</span>
-                            <strong id="totalBranches">—</strong>
-                        </article>
-
+                        <!--
+                            <article class="dashboard-card">
+                                <span>Filiais cadastradas</span>
+                                <strong id="totalBranches">—</strong>
+                            </article>
+                        -->
+                        
                     </div>
 
                     <div class="admin-panel-card">
@@ -272,8 +275,7 @@
                     </div>
 
                 </section>
-
-
+                
                 <!-- CUPONS -->
                 <section
                     id="couponsSection"
@@ -283,7 +285,7 @@
 
                     <div class="section-heading">
                         <h1>Cupons de desconto</h1>
-                        <p>Crie promoções e escolha em quais filiais serão válidas.</p>
+                        <p>Crie e gerencie cupons de desconto para o Delivery.</p>
                     </div>
 
                     <div class="admin-toolbar">
@@ -292,6 +294,7 @@
                             type="search"
                             id="couponSearch"
                             placeholder="Buscar cupom..."
+                            aria-label="Buscar cupom"
                         >
 
                         <button type="button" id="addCouponButton">
@@ -310,7 +313,7 @@
                                     <tr>
                                         <th>Código</th>
                                         <th>Desconto</th>
-                                        <th>Filiais</th>
+                                        <th>Pedido mínimo</th>
                                         <th>Validade</th>
                                         <th>Status</th>
                                         <th>Ações</th>
@@ -318,13 +321,9 @@
                                 </thead>
 
                                 <tbody id="couponsTableBody">
-
                                     <tr>
-                                        <td colspan="6">
-                                            Nenhum cupom carregado.
-                                        </td>
+                                        <td colspan="6">Nenhum cupom carregado.</td>
                                     </tr>
-
                                 </tbody>
 
                             </table>
@@ -335,188 +334,341 @@
 
                 </section>
 
+
             </div>
 
         </main>
 
     </div>
 
+        <!-- MODAL DE CADASTRO / EDIÇÃO DE PRODUTO -->
+        <div id="productModal" class="product-modal" hidden aria-hidden="true">
 
- 
-<!-- MODAL DE CADASTRO / EDIÇÃO DE PRODUTO -->
-<div id="productModal" class="product-modal" hidden aria-hidden="true">
-
-    <div
-        class="product-modal-content"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="productModalTitle"
-    >
-
-        <div class="product-modal-header">
-            <h2 id="productModalTitle">Novo produto</h2>
-
-            <button
-                type="button"
-                id="closeProductModal"
-                aria-label="Fechar"
-            >&times;</button>
-        </div>
-
-        <form id="productForm">
-
-            <input type="hidden" id="productId">
-
-            <div class="product-form-field">
-                <label for="productName">Nome do produto</label>
-                <input
-                    type="text"
-                    id="productName"
-                    placeholder="Ex.: Ração Premium para Cães"
-                    required
-                >
-            </div>
-
-            <div class="product-form-field">
-                <label for="productDescription">Descrição</label>
-                <textarea
-                    id="productDescription"
-                    rows="3"
-                    placeholder="Descrição do produto..."
-                ></textarea>
-            </div>
-
-<div class="product-form-row">
-    <div>
-        <label for="productCategory">Catálogo</label>
-        <select id="productCategory" required>
-            <option value="">Selecione o catálogo</option>
-        </select>
-    </div>
-
-    <div>
-        <label for="productSubcategory">Subcategoria</label>
-        <input
-            type="text"
-            id="productSubcategory"
-            placeholder="Ex.: Rações"
-        >
-    </div>
-</div>
-            <div class="product-form-row">
-
-                <div class="product-form-field">
-                    <label for="productPrice">Preço (R$)</label>
-                    <input
-                        type="number"
-                        id="productPrice"
-                        min="0"
-                        step="0.01"
-                        placeholder="0,00"
-                        value="0"
-                        required
-                    >
-                </div>
-
-                <div class="product-form-field">
-                    <label for="productPromotionalPrice">
-                        Preço promocional (R$)
-                    </label>
-                    <input
-                        type="number"
-                        id="productPromotionalPrice"
-                        min="0"
-                        step="0.01"
-                        placeholder="Opcional"
-                    >
-                </div>
-
-            </div>
-
-            <div class="product-form-field">
-                <label for="productImage">Imagem do produto</label>
-                <input
-                    type="file"
-                    id="productImage"
-                    accept="image/*"
-                >
-            </div>
-
-            <img
-                id="productImagePreview"
-                class="product-image-preview"
-                alt="Prévia da imagem do produto"
-                hidden
+            <div
+                class="product-modal-content"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="productModalTitle"
             >
 
-            <div class="product-checkbox">
+                <div class="product-modal-header">
+                    <h2 id="productModalTitle">Novo produto</h2>
+
+                    <button
+                        type="button"
+                        id="closeProductModal"
+                        aria-label="Fechar"
+                    >&times;</button>
+                </div>
+
+                <form id="productForm">
+
+                    <input type="hidden" id="productId">
+
+                    <div class="product-form-field">
+                        <label for="productName">Nome do produto</label>
+                        <input
+                            type="text"
+                            id="productName"
+                            placeholder="Ex.: Ração Premium para Cães"
+                            required
+                        >
+                    </div>
+
+                    <div class="product-form-field">
+                        <label for="productDescription">Descrição</label>
+                        <textarea
+                            id="productDescription"
+                            rows="3"
+                            placeholder="Descrição do produto..."
+                        ></textarea>
+                    </div>
+
+        <div class="product-form-row">
+            <div>
+                <label for="productCategory">Catálogo</label>
+                <select id="productCategory" required>
+                    <option value="">Selecione o catálogo</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="productSubcategory">Subcategoria</label>
                 <input
-                    type="checkbox"
-                    id="productAvailable"
-                    checked
+                    type="text"
+                    id="productSubcategory"
+                    placeholder="Ex.: Rações"
                 >
-                <label for="productAvailable">
-                    Produto disponível no catálogo
-                </label>
+            </div>
+        </div>
+                    <div class="product-form-row">
+
+                        <div class="product-form-field">
+                            <label for="productPrice">Preço (R$)</label>
+                            <input
+                                type="number"
+                                id="productPrice"
+                                min="0"
+                                step="0.01"
+                                placeholder="0,00"
+                                value="0"
+                                required
+                            >
+                        </div>
+
+                        <div class="product-form-field">
+                            <label for="productPromotionalPrice">
+                                Preço promocional (R$)
+                            </label>
+                            <input
+                                type="number"
+                                id="productPromotionalPrice"
+                                min="0"
+                                step="0.01"
+                                placeholder="Opcional"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="product-form-field">
+                        <label for="productImage">Imagem do produto</label>
+                        <input
+                            type="file"
+                            id="productImage"
+                            accept="image/*"
+                        >
+                    </div>
+
+                    <img
+                        id="productImagePreview"
+                        class="product-image-preview"
+                        alt="Prévia da imagem do produto"
+                        hidden
+                    >
+
+                    <div class="product-checkbox">
+                        <input
+                            type="checkbox"
+                            id="productAvailable"
+                            checked
+                        >
+                        <label for="productAvailable">
+                            Produto disponível no catálogo
+                        </label>
+                    </div>
+
+                    <div class="product-checkbox">
+                        <input
+                            type="checkbox"
+                            id="productFeatured"
+                        >
+                        <label for="productFeatured">
+                            Produto em destaque
+                        </label>
+                    </div>
+
+                    <div class="product-checkbox">
+                        <input
+                            type="checkbox"
+                            id="productShowOnHome"
+                        >
+                        <label for="productShowOnHome">
+                            Mostrar na página inicial
+                        </label>
+                    </div>
+
+                    <p
+                        id="productFormMessage"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    ></p>
+
+                    <div class="product-modal-actions">
+
+                        <button type="button" id="cancelProductButton">
+                            Cancelar
+                        </button>
+
+                        <button type="submit" id="saveProductButton">
+                            Salvar produto
+                        </button>
+
+                    </div>
+
+                </form>
+
             </div>
 
-            <div class="product-checkbox">
-                <input
-                    type="checkbox"
-                    id="productFeatured"
+        </div>
+
+            <!-- MODAL DE CADASTRO / EDIÇÃO DE CUPOM -->
+            <div id="couponModal" class="product-modal" hidden>
+
+                <div
+                    class="product-modal-content"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="couponModalTitle"
                 >
-                <label for="productFeatured">
-                    Produto em destaque
-                </label>
+
+                    <div class="product-modal-header">
+
+                        <h2 id="couponModalTitle">Novo cupom</h2>
+
+                        <button
+                            type="button"
+                            id="closeCouponModal"
+                            aria-label="Fechar"
+                        >&times;</button>
+
+                    </div>
+
+                    <form id="couponForm">
+
+                        <input type="hidden" id="couponId">
+
+                        <div class="product-form-field">
+                            <label for="couponCode">Código do cupom</label>
+
+                            <input
+                                type="text"
+                                id="couponCode"
+                                placeholder="Ex.: ParaNá10"
+                                maxlength="40"
+                                required
+                            >
+                        </div>
+
+                        <div class="product-form-field">
+                            <label for="couponDescription">Descrição</label>
+
+                            <input
+                                type="text"
+                                id="couponDescription"
+                                placeholder="Ex.: Desconto para novos clientes"
+                            >
+                        </div>
+
+                        <div class="product-form-row">
+
+                            <div class="product-form-field">
+                                <label for="couponDiscountType">Tipo de desconto</label>
+
+                                <select id="couponDiscountType" required>
+                                    <option value="percentage">Porcentagem (%)</option>
+                                    <option value="fixed">Valor fixo (R$)</option>
+                                </select>
+                            </div>
+
+                            <div class="product-form-field">
+                                <label for="couponDiscountValue">Valor do desconto</label>
+
+                                <input
+                                    type="number"
+                                    id="couponDiscountValue"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="Ex.: 10"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="product-form-row">
+
+                            <div class="product-form-field">
+                                <label for="couponMinimumOrder">Pedido mínimo (R$)</label>
+
+                                <input
+                                    type="number"
+                                    id="couponMinimumOrder"
+                                    min="0"
+                                    step="0.01"
+                                    value="0"
+                                >
+                            </div>
+
+                            <div class="product-form-field">
+                                <label for="couponUsageLimit">Limite de usos</label>
+
+                                <input
+                                    type="number"
+                                    id="couponUsageLimit"
+                                    min="1"
+                                    step="1"
+                                    placeholder="Ilimitado"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="product-form-field">
+                            <label for="couponExpiresAt">Data e hora de validade</label>
+
+                            <input
+                                type="datetime-local"
+                                id="couponExpiresAt"
+                            >
+
+                            <small>Deixe vazio para não definir validade.</small>
+                        </div>
+
+                        <div class="product-checkbox">
+
+                            <input
+                                type="checkbox"
+                                id="couponActive"
+                                checked
+                            >
+
+                            <label for="couponActive">
+                                Cupom ativo
+                            </label>
+
+                        </div>
+
+                        <p
+                            id="couponFormMessage"
+                            class="form-message"
+                            role="status"
+                            aria-live="polite"
+                            hidden
+                        ></p>
+
+                        <div class="product-modal-actions">
+
+                            <button type="button" id="cancelCouponButton">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" id="saveCouponButton">
+                                Salvar cupom
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
             </div>
 
-            <div class="product-checkbox">
-                <input
-                    type="checkbox"
-                    id="productShowOnHome"
-                >
-                <label for="productShowOnHome">
-                    Mostrar na página inicial
-                </label>
-            </div>
+        
 
-            <p
-                id="productFormMessage"
-                role="status"
-                aria-live="polite"
-                hidden
-            ></p>
+            <!-- SUPABASE -->
+            <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-            <div class="product-modal-actions">
+            <!-- CONFIGURAÇÃO -->
+            <script src="../config.js"></script>
 
-                <button type="button" id="cancelProductButton">
-                    Cancelar
-                </button>
+            <!-- INCLUDES -->
+            <script src="../includes/includes.js"></script>
 
-                <button type="submit" id="saveProductButton">
-                    Salvar produto
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
-
-</div>
- 
-
-    <!-- SUPABASE -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <!-- CONFIGURAÇÃO -->
-    <script src="../config.js"></script>
-
-    <!-- INCLUDES -->
-    <script src="../includes/includes.js"></script>
-
-    <!-- PAINEL ADMINISTRATIVO -->
-    <script src="admin.js"></script>
+            <!-- PAINEL ADMINISTRATIVO -->
+            <script src="admin.js"></script>
 
 </body>
 </html>

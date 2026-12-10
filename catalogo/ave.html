@@ -9,7 +9,7 @@
 
     <script src="../includes/includes.js" defer></script>
     <link rel="stylesheet" href="../style.css">
-    <link rel="icon" type="image/jpeg" href="../img/logo.jpg">
+    <link rel="icon" type="../img/jpg" href="../img/logo.jpg">
 </head>
 
 <body data-catalog="Aves">
@@ -95,15 +95,101 @@
     <div class="cart-items" id="cartItems">
         <p class="cart-empty">Seu carrinho está vazio.</p>
     </div>
-    <div class="cart-footer">
-        <div class="cart-total">
-            <strong>Total:</strong>
-            <strong id="cartTotal">R$ 0,00</strong>
+<div class="cart-footer">
+
+    <!-- ENDEREÇO DE ENTREGA -->
+    <div class="delivery-section">
+
+        <h3>📍 Endereço de entrega</h3>
+
+        <div class="cep-search">
+            <input
+                type="text"
+                id="deliveryCep"
+                placeholder="Digite seu CEP"
+                maxlength="9"
+                inputmode="numeric"
+            >
+
+            <button
+                type="button"
+                id="searchCepButton"
+            >
+                BUSCAR CEP
+            </button>
         </div>
-        <button class="btn btn-orange checkout-button" id="checkoutButton">
-            FINALIZAR PEDIDO
-        </button>
+
+        <p id="cepMessage"></p>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryStreet"
+                placeholder="Rua / Avenida"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryNumber"
+                placeholder="Número"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryNeighborhood"
+                placeholder="Bairro"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryCity"
+                placeholder="Cidade"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryState"
+                placeholder="Estado"
+                maxlength="2"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryComplement"
+                placeholder="Complemento (opcional)"
+            >
+        </div>
+
     </div>
+
+    <!-- TOTAL -->
+    <div class="cart-total">
+        <strong>Total:</strong>
+
+        <strong id="cartTotal">
+            R$ 0,00
+        </strong>
+    </div>
+
+    <!-- FINALIZAR -->
+    <button
+        class="btn btn-orange checkout-button"
+        id="checkoutButton"
+    >
+        FINALIZAR PEDIDO
+    </button>
+
+</div>
 </aside>
 
 <a href="https://wa.me/5511969563141"

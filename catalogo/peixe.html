@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Produtos para peixes e aquários na Paraná Petshop.">
+    <meta name="description" content="Produtos para peixes e aquários na Para'Ná Petshop.">
     <title>Peixes | Para'ná Petshop</title>
 
     <script src="../includes/includes.js" defer></script>
     <link rel="stylesheet" href="../style.css">
-    <link rel="icon" type="image/jpeg" href="../img/logo.jpg">
+    <link rel="icon" type="../img/jpeg" href="../img/logo.jpg">
 </head>
 
 <body data-catalog="Peixes">
@@ -77,43 +77,131 @@
                 <p>Fale com nossa equipe e encontre o produto ideal.</p>
             </div>
             <a href="https://wa.me/5511969563141"
-               target="_blank" rel="noopener" class="btn btn-white">
+                target="_blank" rel="noopener" class="btn btn-white">
                 FALAR PELO WHATSAPP
             </a>
         </div>
     </section>
 </main>
 
-<div id="footer-placeholder"></div>
+    <div id="footer-placeholder"></div>
 
-<div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-overlay" id="cartOverlay"></div>
 
-<aside class="cart-drawer" id="cartDrawer">
-    <div class="cart-header">
-        <h2>🛒 Meu carrinho</h2>
-        <button id="closeCart" aria-label="Fechar carrinho">✕</button>
-    </div>
-    <div class="cart-items" id="cartItems">
-        <p class="cart-empty">Seu carrinho está vazio.</p>
-    </div>
-    <div class="cart-footer">
-        <div class="cart-total">
-            <strong>Total:</strong>
-            <strong id="cartTotal">R$ 0,00</strong>
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h2>🛒 Meu carrinho</h2>
+            <button id="closeCart" aria-label="Fechar carrinho">✕</button>
         </div>
-        <button class="btn btn-orange checkout-button" id="checkoutButton">
-            FINALIZAR PEDIDO
-        </button>
+        <div class="cart-items" id="cartItems">
+            <p class="cart-empty">Seu carrinho está vazio.</p>
+        </div>
+<div class="cart-footer">
+
+    <!-- ENDEREÇO DE ENTREGA -->
+    <div class="delivery-section">
+
+        <h3>📍 Endereço de entrega</h3>
+
+        <div class="cep-search">
+            <input
+                type="text"
+                id="deliveryCep"
+                placeholder="Digite seu CEP"
+                maxlength="9"
+                inputmode="numeric"
+            >
+
+            <button
+                type="button"
+                id="searchCepButton"
+            >
+                BUSCAR CEP
+            </button>
+        </div>
+
+        <p id="cepMessage"></p>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryStreet"
+                placeholder="Rua / Avenida"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryNumber"
+                placeholder="Número"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryNeighborhood"
+                placeholder="Bairro"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryCity"
+                placeholder="Cidade"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryState"
+                placeholder="Estado"
+                maxlength="2"
+            >
+        </div>
+
+        <div class="delivery-field">
+            <input
+                type="text"
+                id="deliveryComplement"
+                placeholder="Complemento (opcional)"
+            >
+        </div>
+
     </div>
-</aside>
 
-<a href="https://wa.me/5511969563141"
-   class="whatsapp-float" target="_blank" rel="noopener"
-   aria-label="WhatsApp">✆</a>
+    <!-- TOTAL -->
+    <div class="cart-total">
+        <strong>Total:</strong>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../config.js"></script>
-<script src="../app.js"></script>
+        <strong id="cartTotal">
+            R$ 0,00
+        </strong>
+    </div>
+
+    <!-- FINALIZAR -->
+    <button
+        class="btn btn-orange checkout-button"
+        id="checkoutButton"
+    >
+        FINALIZAR PEDIDO
+    </button>
+
+</div>
+        </div>
+    </aside>
+
+        <a href="https://wa.me/5511969563141"
+            class="whatsapp-float" target="_blank" rel="noopener"
+            aria-label="WhatsApp">✆
+        </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../config.js"></script>
+    <script src="../app.js"></script>
 
 </body>
 </html>
