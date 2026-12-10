@@ -548,7 +548,7 @@
         // Abaixo de R$ 30,00, o frete custa R$ 8,99.
         const frete = subtotal === 0 || subtotal >= 30
             ? 0
-            : 8.99;
+            : 2.99;
 
         const total = subtotal + frete;
 
